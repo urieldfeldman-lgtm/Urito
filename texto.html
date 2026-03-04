@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FinanceFlow v2.3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+            padding-bottom: 80px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        
+        .ios-card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #334155;
+        }
+        
+        .ios-input {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 12px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        
+        .ios-input:focus {
+            border-color: #3b82f6;
+        }
+        
+        .ios-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .ios-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .ios-btn-blue { background: #3b82f6; }
+        .ios-btn-emerald { background: #10b981; }
+        .ios-btn-red { background: #ef4444; }
+        .ios-btn-purple { background: #8b5cf6; }
+        .ios-btn-orange { background: #f97316; }
+        .ios-btn-gray { background: #64748b; }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1e293b;
+            border-top: 1px solid #334155;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 11px;
+            gap: 4px;
+        }
+        
+        .nav-item.active {
+            color: #3b82f6;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+        
+        .nav-label {
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .patrimonio-box {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #3b82f6;
+        }
+        
+        .patrimonio-total {
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .tc-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .tc-badge-warning {
+            background: rgba(239,68,68,0.3);
+            color: #fca5a5;
+        }
+        
+        .cuenta-card {
+            text-align: center;
+        }
+        
+        .cuenta-efectivo { border-left: 4px solid #eab308; }
+        .cuenta-banco { border-left: 4px solid #3b82f6; }
+        .cuenta-tarjeta { border-left: 4px solid #ef4444; }
+        
+        .resumen-deudas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .resumen-box {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        
+        .resumen-cobrar { border-left: 4px solid #10b981; }
+        .resumen-pagar { border-left: 4px solid #ef4444; }
+        
+        .metodo-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .metodo-btn.selected {
+            border-color: #3b82f6;
+            background: #1e3a8a;
+            color: white;
+        }
+        
+        .category-select {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+        
+        .voice-card {
+            background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 100%);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        
+        .voice-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #ef4444;
+            border: none;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 16px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .voice-btn.listening {
+            animation: pulse 1.5s infinite;
+            background: #10b981;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .voice-hint {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            color: #d1d5db;
+            margin-top: 12px;
+        }
+        
+        .voice-transcript {
+            min-height: 40px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 12px;
+        }
+        
+        .voice-transcript.has-text {
+            color: white;
+            font-weight: 500;
+        }
+        
+        .deuda-tipo-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .deuda-tipo-btn.selected-cobrar {
+            border-color: #10b981;
+            background: #064e3b;
+            color: white;
+        }
+        
+        .deuda-tipo-btn.selected-pagar {
+            border-color: #ef4444;
+            background: #7f1d1d;
+            color: white;
+        }
+        
+        .deuda-card-cobrar {
+            border-left: 4px solid #10b981;
+        }
+        
+        .deuda-card-pagar {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .estado-pendiente { color: #fbbf24; }
+        .estado-pagada { color: #10b981; }
+        .estado-vencida { color: #ef4444; }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #334155;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        
+        .monto-destacado {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            color: #10b981;
+            margin-bottom: 16px;
+        }
+        
+        .monto-destacado.pagar {
+            color: #ef4444;
+        }
+        
+        .info-box {
+            background: #0f172a;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            border: 1px solid #334155;
+        }
+        
+        .movimiento-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 1px solid #334155;
+        }
+        
+        .nav-arrows {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .nav-arrow-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            background: #334155;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .nav-arrow-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .nav-arrow-btn:not(:disabled):active {
+            background: #3b82f6;
+        }
+        
+        .nav-indicator {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .cotizacion-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #1e293b;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid #334155;
+        }
+        
+        .cotizacion-fecha {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        
+        .cotizacion-valor {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        
+        .badge-hoy {
+            background: #10b981;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 8px;
+        }
+        
+        .saldos-guardados-box {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #10b981;
+        }
+        
+        .saldos-guardados-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .saldos-guardados-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .saldo-item {
+            text-align: center;
+        }
+        
+        .saldo-label {
+            font-size: 11px;
+            color: #6ee7b7;
+            margin-bottom: 4px;
+        }
+        
+        .saldo-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .saved-indicator {
+            background: #10b981;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .patrimonio-detalle-box {
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        
+        .detalle-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .comparacion-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        
+        .saldo-inicial {
+            border-left: 4px solid #64748b;
+        }
+        
+        .saldo-actual {
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .diferencia-pos {
+            background: rgba(16,185,129,0.2);
+            border: 1px solid #10b981;
+        }
+        
+        .diferencia-neg {
+            background: rgba(239,68,68,0.2);
+            border: 1px solid #ef4444;
+        }
+        
+        .positive { color: #10b981; }
+        .negative { color: #ef4444; }
+        .neutral { color: #fbbf24; }
+        
+        .hidden { display: none !important; }
+        
+        .backup-box {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .backup-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 12px;
+        }
+        
+        .backup-textarea {
+            width: 100%;
+            min-height: 100px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px;
+            color: #94a3b8;
+            font-family: monospace;
+            font-size: 12px;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+        
+        .view-section {
+            animation: fadeIn 0.3s ease;
+            min-height: calc(100vh - 140px);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #0f172a;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            cursor: pointer;
+        }
+        
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #3b82f6;
+        }
+        
+        .checkbox-container label {
+            color: #e2e8f0;
+            font-size: 14px;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .checkbox-hint {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .dashboard-container {
+            margin-bottom: 20px;
+        }
+
+        .tab-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #3b82f6;
+        }
+
+        .tab-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .tab-subtitle {
+            font-size: 14px;
+            color: #93c5fd;
+        }
+
+        .dolares-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .dolares-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .dolares-fisicos {
+            border-left: 4px solid #fbbf24;
+        }
+
+        .dolares-por-cobrar {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .dolares-total {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+            border: 1px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-md mx-auto">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="text-2xl font-bold text-white">FinanceFlow</h1>
+            <p class="text-xs text-gray-400" id="currentDate"></p>
+        </div>
+
+        <!-- ==================== DASHBOARD (SOLO EN HOME) ==================== -->
+        <div id="dashboard-view" class="dashboard-container">
+            <!-- TC Rápido -->
+            <div class="ios-card mb-4">
+                <label class="text-gray-400 text-xs mb-2 block">💱 Tipo de Cambio (TC)</label>
+                <div class="flex gap-2">
+                    <input type="number" id="tc-rapido" class="ios-input mb-0" placeholder="Ej: 1350" style="flex: 1;">
+                    <button onclick="guardarTCRapido()" class="ios-btn ios-btn-blue" style="width: auto; padding: 12px 20px;">💾</button>
+                </div>
+                <p class="text-xs text-gray-500 mt-2" id="tc-last-update">Sin actualizar</p>
+            </div>
+
+            <!-- PATRIMONIO NETO -->
+            <div class="patrimonio-box" style="cursor: pointer;" onclick="showTab('evol')">
+                <div class="flex justify-between items-center mb-2">
+                    <p class="text-blue-200 text-sm font-medium">💰 PATRIMONIO NETO</p>
+                    <span class="tc-badge" id="patrimonio-tc-badge">TC: $1000</span>
+                </div>
+                <p class="patrimonio-total" id="patrimonio-dashboard">US$0.00</p>
+                <p class="text-xs text-blue-200 mt-1">Tocá para ver detalles en "Evol"</p>
+            </div>
+
+            <!-- Saldos por Cuenta -->
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <div class="ios-card cuenta-card cuenta-efectivo p-3">
+                    <p class="text-yellow-500 text-xs font-bold">💵 EFECTIVO</p>
+                    <p class="text-lg font-bold" id="saldoEfectivo">$0</p>
+                </div>
+                <div class="ios-card cuenta-card cuenta-banco p-3">
+                    <p class="text-blue-400 text-xs font-bold">🏦 BANCO</p>
+                    <p class="text-lg font-bold" id="saldoBanco">$0</p>
+                </div>
+                <div class="ios-card cuenta-card cuenta-tarjeta p-3">
+                    <p class="text-red-400 text-xs font-bold">💳 TARJETA</p>
+                    <p class="text-lg font-bold" id="saldoTarjeta">$0</p>
+                </div>
+            </div>
+
+            <!-- DÓLARES SEPARADOS -->
+            <div class="ios-card mb-4">
+                <div class="flex justify-between items-center mb-3">
+                    <p class="text-gray-400 text-xs">💱 DÓLARES</p>
+                    <span class="tc-badge" id="tc-actual-badge">TC: $1000</span>
+                </div>
+                
+                <!-- Dólares Físicos vs Por Cobrar -->
+                <div class="dolares-grid mb-3">
+                    <div class="dolares-card dolares-fisicos">
+                        <p class="text-yellow-500 text-xs font-bold mb-1">💵 EN MANO</p>
+                        <p class="text-xl font-bold text-white" id="saldoDolaresFisicos">US$0</p>
+                        <p class="text-xs text-gray-400" id="equivDolaresFisicos">≈ $0</p>
+                    </div>
+                    <div class="dolares-card dolares-por-cobrar">
+                        <p class="text-blue-400 text-xs font-bold mb-1">📋 POR COBRAR</p>
+                        <p class="text-xl font-bold text-white" id="saldoDolaresPorCobrar">US$0</p>
+                        <p class="text-xs text-gray-400" id="equivDolaresPorCobrar">≈ $0</p>
+                    </div>
+                </div>
+                
+                <!-- Total -->
+                <div class="dolares-card dolares-total">
+                    <p class="text-blue-200 text-xs font-bold mb-1">TOTAL DÓLARES</p>
+                    <p class="text-2xl font-bold text-white" id="saldoDolaresTotal">US$0</p>
+                    <p class="text-xs text-blue-200" id="equivDolaresTotal">≈ $0</p>
+                </div>
+            </div>
+
+            <!-- Resumen de Deudas -->
+            <div class="resumen-deudas mb-4">
+                <div class="resumen-box resumen-cobrar" onclick="showTab('deudas')" style="cursor: pointer;">
+                    <p class="text-emerald-400 text-xs font-bold">💰 ME DEBEN</p>
+                    <p class="text-lg font-bold text-white" id="dash-total-cobrar">$0</p>
+                    <p class="text-xs text-emerald-300" id="dash-total-cobrar-usd">US$0.00</p>
+                </div>
+                <div class="resumen-box resumen-pagar" onclick="showTab('deudas')" style="cursor: pointer;">
+                    <p class="text-red-400 text-xs font-bold">💸 DEBO PAGAR</p>
+                    <p class="text-lg font-bold text-white" id="dash-total-pagar">$0</p>
+                    <p class="text-xs text-red-300" id="dash-total-pagar-usd">US$0.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TRANSACCIONES ==================== -->
+        <div id="view-trans" class="view-section hidden">
+            <div class="tab-header">
+                <div class="tab-title">💸 Transacciones</div>
+                <div class="tab-subtitle">Registrá ingresos y gastos</div>
+            </div>
+            
+            <div class="ios-card">
+                <div class="flex gap-2 mb-4">
+                    <button onclick="setTipo('ingreso')" id="btn-ing" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium">Ingreso</button>
+                    <button onclick="setTipo('gasto')" id="btn-gas" class="flex-1 py-2 rounded-lg bg-slate-600 text-gray-300 text-sm font-medium">Gasto</button>
+                </div>
+                
+                <input type="text" id="t-desc" class="ios-input" placeholder="Descripción">
+                <input type="number" id="t-monto" class="ios-input" placeholder="Monto en $">
+                
+                <label class="text-gray-400 text-xs mb-1 block">Categoría</label>
+                <select id="t-categoria" class="category-select">
+                    <option value="salario">💼 Salario</option>
+                    <option value="inversiones">📈 Inversiones</option>
+                    <option value="freelance">💻 Freelance</option>
+                    <option value="otros_ingreso">📥 Otros ingresos</option>
+                </select>
+                
+                <label class="text-gray-400 text-xs mb-2 block">Método de pago</label>
+                <div class="flex gap-2 mb-4">
+                    <button type="button" onclick="setMetodo('efectivo')" id="met-efectivo" class="metodo-btn selected">💵 Efectivo</button>
+                    <button type="button" onclick="setMetodo('banco')" id="met-banco" class="metodo-btn">🏦 Banco</button>
+                    <button type="button" onclick="setMetodo('tarjeta')" id="met-tarjeta" class="metodo-btn">💳 Tarjeta</button>
+                </div>
+                
+                <button onclick="agregarTrans()" class="ios-btn">Agregar Transacción</button>
+            </div>
+        </div>
+
+        <!-- ==================== DÓLARES ==================== -->
+        <div id="view-dolar" class="view-section hidden">
+            <div class="tab-header">
+                <div class="tab-title">💱 Dólares</div>
+                <div class="tab-subtitle">Comprá o vendé divisas</div>
+            </div>
+
+            <div class="ios-card">
+                <div class="flex gap-2 mb-4">
+                    <button onclick="setDolarTipo('compra')" id="btn-comp" class="flex-1 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium">Comprar USD</button>
+                    <button onclick="setDolarTipo('venta')" id="btn-vent" class="flex-1 py-2 rounded-lg bg-slate-600 text-gray-300 text-sm font-medium">Vender USD</button>
+                </div>
+                
+                <label class="text-gray-400 text-xs mb-2 block">¿Con qué comprás/vendés?</label>
+                <div class="flex gap-2 mb-4">
+                    <button type="button" onclick="setDolarMetodo('efectivo')" id="dmet-efectivo" class="metodo-btn selected">💵 Efectivo</button>
+                    <button type="button" onclick="setDolarMetodo('banco')" id="dmet-banco" class="metodo-btn">🏦 Banco</button>
+                </div>
+                
+                <input type="number" id="d-cantidad" class="ios-input" placeholder="Cantidad USD" oninput="calcularDolar()">
+                <input type="number" id="d-cambio" class="ios-input" placeholder="Tipo de cambio ($)" oninput="calcularDolar()">
+                
+                <div class="checkbox-container" onclick="toggleDolarAdeudado()">
+                    <input type="checkbox" id="d-adeudado" onchange="actualizarMensajeDolar()">
+                    <div style="flex: 1;">
+                        <label for="d-adeudado">💳 Me adeudan los dólares</label>
+                        <p class="checkbox-hint">Pagaste los pesos pero aún no recibiste los dólares (crea deuda a cobrar)</p>
+                    </div>
+                </div>
+                
+                <div id="d-deudor-container" class="hidden">
+                    <input type="text" id="d-deudor" class="ios-input" placeholder="¿Quién te debe los dólares? (ej: Cristina)">
+                </div>
+                
+                <div class="bg-slate-800 rounded-lg p-3 mb-4">
+                    <p class="text-gray-400 text-xs">Total:</p>
+                    <p class="text-xl font-bold" id="d-total">$0</p>
+                </div>
+                
+                <div class="bg-yellow-900/30 border border-yellow-600/30 rounded-lg p-3 mb-4">
+                    <p class="text-yellow-200 text-sm" id="d-mensaje">
+                        Se descontará $0 de tu saldo
+                    </p>
+                </div>
+                
+                <button onclick="agregarDolar()" class="ios-btn ios-btn-blue">Confirmar Operación</button>
+            </div>
+
+            <!-- Resumen de Dólares en esta pestaña -->
+            <div class="ios-card mt-4">
+                <h3 class="text-lg font-bold mb-3 text-amber-400">💱 Tus Dólares</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-800 rounded-lg p-3 text-center border-l-4 border-yellow-500">
+                        <p class="text-yellow-500 text-xs font-bold">💵 EN MANO</p>
+                        <p class="text-xl font-bold text-white" id="view-dolares-fisicos">US$0</p>
+                    </div>
+                    <div class="bg-slate-800 rounded-lg p-3 text-center border-l-4 border-blue-500">
+                        <p class="text-blue-400 text-xs font-bold">📋 POR COBRAR</p>
+                        <p class="text-xl font-bold text-white" id="view-dolares-por-cobrar">US$0</p>
+                    </div>
+                </div>
+                <div class="mt-3 bg-blue-900/30 rounded-lg p-3 text-center border border-blue-500/30">
+                    <p class="text-blue-200 text-xs">TOTAL DÓLARES</p>
+                    <p class="text-2xl font-bold text-white" id="view-dolares-total">US$0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== DEUDAS ==================== -->
+        <div id="view-deudas" class="view-section hidden">
+            <div class="tab-header">
+                <div class="tab-title">🔄 Deudas</div>
+                <div class="tab-subtitle">Gestioná préstamos y pagos pendientes</div>
+            </div>
+
+            <div class="resumen-deudas">
+                <div class="resumen-box resumen-cobrar">
+                    <p class="text-emerald-400 text-xs font-bold">💰 ME DEBEN (ACTIVO)</p>
+                    <p class="text-lg font-bold text-white" id="total-cobrar">$0</p>
+                    <p class="text-xs text-emerald-300" id="total-cobrar-usd">US$0.00</p>
+                </div>
+                <div class="resumen-box resumen-pagar">
+                    <p class="text-red-400 text-xs font-bold">💸 DEBO PAGAR (PASIVO)</p>
+                    <p class="text-lg font-bold text-white" id="total-pagar">$0</p>
+                    <p class="text-xs text-red-300" id="total-pagar-usd">US$0.00</p>
+                </div>
+            </div>
+
+            <div class="ios-card">
+                <h3 class="text-lg font-bold mb-3 text-purple-400">➕ Nueva Deuda</h3>
+                
+                <div class="flex gap-2 mb-4">
+                    <button type="button" onclick="setDeudaTipo('cobrar')" id="deuda-cobrar" class="deuda-tipo-btn selected-cobrar">💰 Me deben</button>
+                    <button type="button" onclick="setDeudaTipo('pagar')" id="deuda-pagar" class="deuda-tipo-btn">💸 Debo pagar</button>
+                </div>
+                
+                <input type="text" id="deuda-persona" class="ios-input" placeholder="¿Quién? (nombre)">
+                <input type="text" id="deuda-concepto" class="ios-input" placeholder="¿Por qué? (concepto)">
+                
+                <div class="flex gap-2 mb-3">
+                    <button type="button" onclick="setDeudaMoneda('ARS')" id="deuda-moneda-ars" class="metodo-btn selected" style="flex: 1;">💵 Pesos ($)</button>
+                    <button type="button" onclick="setDeudaMoneda('USD')" id="deuda-moneda-usd" class="metodo-btn" style="flex: 1;">💱 Dólares (US$)</button>
+                </div>
+                
+                <input type="number" id="deuda-monto" class="ios-input" placeholder="Monto">
+                
+                <label class="text-gray-400 text-xs mb-1 block">Fecha de vencimiento (opcional)</label>
+                <input type="date" id="deuda-vencimiento" class="ios-input" style="color-scheme: dark;">
+                
+                <button onclick="agregarDeuda()" class="ios-btn ios-btn-orange">Agregar Deuda</button>
+            </div>
+
+            <div class="mt-4">
+                <h3 class="text-lg font-bold mb-3 text-gray-300">📋 Mis Deudas</h3>
+                <div id="lista-deudas"></div>
+            </div>
+        </div>
+
+        <!-- ==================== MODO VOZ ==================== -->
+        <div id="view-voz" class="view-section hidden">
+            <div class="tab-header">
+                <div class="tab-title">🎙️ Modo Voz</div>
+                <div class="tab-subtitle">Dictá operaciones manos libres</div>
+            </div>
+
+            <div class="voice-card">
+                <p class="text-sm text-gray-400 mb-4">Dictá tus operaciones mientras manejás</p>
+                
+                <button onclick="toggleVoice()" id="voice-btn" class="voice-btn">
+                    🎤
+                </button>
+                
+                <p class="voice-hint">
+                    <b>Ejemplos que entiende:</b><br>
+                    <span style="color: #10b981;">"Compré 100 dólares a 1400 con banco"</span><br>
+                    <span style="color: #10b981;">"Compré cien dólares a Cristina, aún no me los dio"</span><br>
+                    <span style="color: #10b981;">"Compré cinco dólares a mil"</span><br>
+                    <span style="color: #10b981;">"Gasto 5000 pesos en nafta con efectivo"</span><br>
+                    <span style="color: #10b981;">"Ingreso 100000 de sueldo al banco"</span><br>
+                    <span style="color: #10b981;">"Vendí 50 dólares a 1250"</span>
+                </p>
+                
+                <div id="voice-transcript" class="voice-transcript">
+                    Esperando instrucciones...
+                </div>
+                
+                <div id="voice-debug" class="hidden mt-2 p-2 bg-slate-800 rounded text-xs text-gray-400 font-mono">
+                    Debug info aparecerá acá
+                </div>
+                
+                <div id="voice-preview" class="hidden mt-4 ios-card bg-slate-800/50">
+                    <h4 class="text-sm font-bold text-emerald-400 mb-2">Operación detectada:</h4>
+                    <p id="voice-preview-text" class="text-sm"></p>
+                    <button onclick="confirmarVoz()" class="ios-btn mt-3 ios-btn-purple">✅ Confirmar Operación</button>
+                </div>
+            </div>
+
+            <div class="ios-card">
+                <h4 class="text-sm font-bold text-gray-300 mb-3">📖 Guía de comandos</h4>
+                <div class="space-y-2 text-xs text-gray-400">
+                    <p><span class="text-emerald-400 font-bold">Comprar dólares:</span> "Compré", "Compro", "Compra" + cantidad + "dólares" + "a" + precio</p>
+                    <p><span class="text-blue-400 font-bold">Dólares adeudados:</span> Agregá "aún no me los dio", "me los debe", "no me entregó" + nombre</p>
+                    <p><span class="text-yellow-400 font-bold">Vender dólares:</span> "Vendí", "Vendo", "Venta" + cantidad + "dólares" + "a" + precio</p>
+                    <p><span class="text-blue-400 font-bold">Ingreso:</span> "Ingreso", "Cobré", "Recibí", "Me pagaron"</p>
+                    <p><span class="text-red-400 font-bold">Gasto:</span> "Gasto", "Gasté", "Pagüé", "Pagué"</p>
+                    <p><span class="text-purple-400 font-bold">Método:</span> "Efectivo", "Banco", "Tarjeta"</p>
+                    <p><span class="text-gray-400 font-bold">Números:</span> Podés decir "cinco", "diez", "cien", "mil", etc.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== COTIZACIONES ==================== -->
+        <div id="view-cotizaciones" class="view-section hidden">
+            <div class="tab-header">
+                <div class="tab-title">📈 Cotizaciones</div>
+                <div class="tab-subtitle">Historial de tipo de cambio</div>
+            </div>
+
+            <div class="ios-card mb-4">
+                <h3 class="text-lg font-bold mb-3 text-amber-400">💱 Historial de Cotizaciones</h3>
+                <p class="text-xs text-gray-400 mb-4">Se guarda automáticamente cada vez que actualizás el TC en el dashboard</p>
+                
+                <div class="flex justify-between items-center mb-4 p-3 bg-slate-800 rounded-lg">
+                    <div>
+                        <p class="text-xs text-gray-400">Cotización actual:</p>
+                        <p class="text-2xl font-bold text-amber-400" id="tc-actual-display">$1000</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-400">Actualizado:</p>
+                        <p class="text-sm text-white" id="tc-actual-fecha">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="lista-cotizaciones">
+                <p class="text-gray-500 text-center py-8">No hay cotizaciones registradas</p>
+            </div>
+        </div>
+
+        <!-- ==================== EVOLUCIÓN ==================== -->
+        <div id="view-evol" class="view-section hidden">
+            <div class="tab-header">
+                <div class="tab-title">📊 Evolución</div>
+                <div class="tab-subtitle">Análisis de tu patrimonio</div>
+            </div>
+
+            <!-- Saldos Iniciales Guardados -->
+            <div id="saldos-guardados-container" class="hidden">
+                <div class="saldos-guardados-box">
+                    <div class="saldos-guardados-title">
+                        ✅ Saldos Iniciales Guardados
+                        <span class="text-xs bg-emerald-600 px-2 py-1 rounded text-white" id="saldos-fecha"></span>
+                    </div>
+                    <div class="saldos-guardados-grid">
+                        <div class="saldo-item">
+                            <div class="saldo-label">💵 Efectivo</div>
+                            <div class="saldo-value" id="saldo-guardado-efectivo">$0</div>
+                        </div>
+                        <div class="saldo-item">
+                            <div class="saldo-label">🏦 Banco</div>
+                            <div class="saldo-value" id="saldo-guardado-banco">$0</div>
+                        </div>
+                        <div class="saldo-item">
+                            <div class="saldo-label">💱 Dólares</div>
+                            <div class="saldo-value" id="saldo-guardado-dolares">US$0</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-emerald-600/30">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-emerald-300">TC aplicado:</span>
+                            <span class="text-white font-bold" id="saldo-guardado-tc">$1000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de Saldos Iniciales -->
+            <div id="saldos-form-container">
+                <div class="ios-card mb-4">
+                    <h3 class="text-lg font-bold mb-3 text-purple-400">⚙️ Configuración Inicial</h3>
+                    <p class="text-gray-400 text-xs mb-3">Ingresá tus saldos iniciales (se guardan con el TC actual)</p>
+                    
+                    <label class="text-gray-400 text-xs">💵 Efectivo inicial ($)</label>
+                    <input type="number" id="inicial-efectivo" class="ios-input" placeholder="Ej: 10000">
+                    
+                    <label class="text-gray-400 text-xs">🏦 Banco inicial ($)</label>
+                    <input type="number" id="inicial-banco" class="ios-input" placeholder="Ej: 50000">
+                    
+                    <label class="text-gray-400 text-xs">💱 Dólares iniciales (US$)</label>
+                    <input type="number" id="inicial-dolares" class="ios-input" placeholder="Ej: 1867">
+                    
+                    <div class="bg-slate-800 rounded-lg p-3 mb-3">
+                        <p class="text-xs text-gray-400">TC aplicado a estos saldos:</p>
+                        <p class="text-lg font-bold text-amber-400" id="tc-inicial-display">$1000</p>
+                        <p class="text-xs text-gray-500">Se usará el TC actual del dashboard</p>
+                    </div>
+                    
+                    <button onclick="guardarInicialManual()" class="ios-btn ios-btn-purple mb-2">
+                        💾 Guardar Configuración
+                    </button>
+                    
+                    <div id="save-indicator" class="hidden saved-indicator text-center">
+                        ✅ Guardado correctamente
+                    </div>
+                </div>
+            </div>
+
+            <!-- BACKUP Y RESTAURACIÓN -->
+            <div class="backup-box">
+                <div class="backup-title">
+                    💾 Backup y Restauración
+                </div>
+                <p class="text-xs text-blue-200 mb-3">
+                    Exportá tus datos para guardarlos en caso de actualizar la app, o importá datos de una versión anterior.
+                </p>
+                
+                <button onclick="exportarDatos()" class="ios-btn ios-btn-blue mb-3">
+                    📤 Exportar Datos (Backup)
+                </button>
+                
+                <textarea id="backup-textarea" class="backup-textarea" placeholder="Acá aparecerá el código de backup al exportar...
+
+O pegá acá el código de backup para importar y tocá el botón de abajo." readonly></textarea>
+                <div class="flex gap-2">
+                    <button onclick="prepararImportar()" class="flex-1 ios-btn ios-btn-gray text-sm">
+                        📋 Preparar Importación
+                    </button>
+                    <button onclick="importarDatos()" class="flex-1 ios-btn ios-btn-purple text-sm">
+                        📥 Importar Datos
+                    </button>
+                </div>
+                <p class="text-xs text-gray-400 mt-3 text-center" id="backup-status"></p>
+            </div>
+
+            <!-- PATRIMONIO TOTAL REAL -->
+            <div class="patrimonio-box">
+                <div class="flex justify-between items-center mb-2">
+                    <p class="text-blue-200 text-sm font-medium">💰 PATRIMONIO NETO REAL</p>
+                    <span class="tc-badge" id="patrimonio-tc">TC: $1000</span>
+                </div>
+                <p class="patrimonio-total" id="patrimonio-total">US$0.00</p>
+                
+                <div class="patrimonio-detalle-box text-left">
+                    <div class="detalle-line">
+                        <span class="text-gray-400">💵 Efectivo:</span>
+                        <span class="text-white" id="det-efectivo">US$0.00</span>
+                    </div>
+                    <div class="detalle-line">
+                        <span class="text-gray-400">🏦 Banco:</span>
+                        <span class="text-white" id="det-banco">US$0.00</span>
+                    </div>
+                    <div class="detalle-line">
+                        <span class="text-gray-400">💱 Dólares físicos:</span>
+                        <span class="text-white" id="det-dolares-fisicos">US$0.00</span>
+                    </div>
+                    <div class="detalle-line">
+                        <span class="text-blue-400">📋 Dólares por cobrar:</span>
+                        <span class="text-blue-300" id="det-dolares-por-cobrar">US$0.00</span>
+                    </div>
+                    <div class="detalle-line text-emerald-400">
+                        <span>💰 Me deben (activo):</span>
+                        <span id="det-cobrar">+US$0.00</span>
+                    </div>
+                    <div class="detalle-line text-red-400">
+                        <span>💸 Debo pagar (pasivo):</span>
+                        <span id="det-pagar">-US$0.00</span>
+                    </div>
+                    <div class="detalle-line text-blue-300" style="font-size: 16px;">
+                        <span>PATRIMONIO NETO:</span>
+                        <span id="det-neto">US$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ios-card comparacion-card mb-4">
+                <h3 class="text-lg font-bold mb-3 text-center">📈 Evolución Patrimonial</h3>
+                
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div class="bg-slate-800 rounded-lg p-3 saldo-inicial">
+                        <p class="text-gray-400 text-xs">Patrimonio Inicial</p>
+                        <p class="text-lg font-bold" id="evo-d-inicial">US$0.00</p>
+                    </div>
+                    <div class="bg-slate-800 rounded-lg p-3 saldo-actual">
+                        <p class="text-blue-400 text-xs">Patrimonio Actual</p>
+                        <p class="text-lg font-bold text-blue-400" id="evo-d-actual">US$0.00</p>
+                    </div>
+                </div>
+                
+                <div class="rounded-lg p-3 mb-2" id="evo-d-diff-box">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm">Diferencia:</span>
+                        <span class="text-xl font-bold" id="evo-d-dif">US$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-1">
+                        <span class="text-xs text-gray-400">Variación %:</span>
+                        <span class="text-sm font-bold" id="evo-d-porc">0%</span>
+                    </div>
+                </div>
+                
+                <p class="text-center text-xs text-gray-400 mt-2" id="evo-d-mensaje">
+                    Incluye activos (lo que te deben) y pasivos (lo que debés)
+                </p>
+            </div>
+
+            <div class="ios-card bg-slate-800/50 border-blue-500/30">
+                <h4 class="text-blue-400 font-bold mb-2 text-sm">💡 ¿Cómo se calcula?</h4>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    Tu patrimonio real incluye todo lo que tenés (efectivo, banco, dólares) 
+                    <b class="text-emerald-400">más lo que te deben</b> (activos) 
+                    <b class="text-red-400">menos lo que vos debés pagar</b> (pasivos).
+                </p>
+                <p class="text-xs text-blue-300 mt-2">
+                    <b>Nota:</b> Cobrar o pagar deudas no modifica tu patrimonio neto, solo cambia la composición (activos ↔ efectivo).
+                </p>
+            </div>
+        </div>
+
+        <!-- ==================== HISTORIAL ==================== -->
+        <div id="view-hist" class="view-section hidden">
+            <div class="tab-header">
+                <div class="tab-title">📋 Historial</div>
+                <div class="tab-subtitle">Todas tus operaciones</div>
+            </div>
+
+            <!-- Navegación con flechas -->
+            <div class="nav-arrows">
+                <button onclick="navHistorial(-1)" id="nav-prev" class="nav-arrow-btn" disabled>←</button>
+                <button onclick="navHistorial(1)" id="nav-next" class="nav-arrow-btn" disabled>→</button>
+            </div>
+            <div class="nav-indicator" id="nav-indicator">No hay operaciones</div>
+            
+            <div id="lista-historial"></div>
+            <button onclick="borrarTodo()" class="ios-btn ios-btn-red mt-4">🗑️ Borrar todos los datos</button>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <button onclick="showTab('home')" id="nav-home" class="nav-item active">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Inicio</span>
+        </button>
+        <button onclick="showTab('trans')" id="nav-trans" class="nav-item">
+            <span class="nav-icon">💸</span>
+            <span class="nav-label">Trans</span>
+        </button>
+        <button onclick="showTab('dolar')" id="nav-dolar" class="nav-item">
+            <span class="nav-icon">💱</span>
+            <span class="nav-label">Dólares</span>
+        </button>
+        <button onclick="showTab('deudas')" id="nav-deudas" class="nav-item">
+            <span class="nav-icon">🔄</span>
+            <span class="nav-label">Deudas</span>
+        </button>
+        <button onclick="showTab('voz')" id="nav-voz" class="nav-item">
+            <span class="nav-icon">🎙️</span>
+            <span class="nav-label">Voz</span>
+        </button>
+        <button onclick="showTab('cotizaciones')" id="nav-cotizaciones" class="nav-item">
+            <span class="nav-icon">📈</span>
+            <span class="nav-label">TC</span>
+        </button>
+        <button onclick="showTab('evol')" id="nav-evol" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Evol</span>
+        </button>
+        <button onclick="showTab('hist')" id="nav-hist" class="nav-item">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">Hist</span>
+        </button>
+    </nav>
+
+    <!-- MODAL PARA COBRAR/PAGAR DEUDA -->
+    <div id="modal-pago-deuda" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="modal-title" id="modal-titulo">💰 Cobrar Deuda</h3>
+            
+            <div class="monto-destacado" id="modal-monto">$0</div>
+            
+            <p class="text-gray-400 text-sm text-center mb-4" id="modal-descripcion">Deuda con: Nombre</p>
+            
+            <div class="info-box">
+                <p>💡 <b>Nota importante:</b></p>
+                <p>Al cobrar/pagar una deuda, tu <b>patrimonio neto NO cambia</b>.</p>
+                <p>Solo se transforma: deuda ↔ efectivo/banco</p>
+            </div>
+            
+            <label class="text-gray-400 text-xs mb-2 block">¿En qué moneda lo recibiste/pagaste?</label>
+            <div class="flex gap-2 mb-4">
+                <button type="button" onclick="setModalMoneda('ARS')" id="modal-moneda-ars" class="metodo-btn selected" style="flex: 1;">💵 Pesos ($)</button>
+                <button type="button" onclick="setModalMoneda('USD')" id="modal-moneda-usd" class="metodo-btn" style="flex: 1;">💱 Dólares (US$)</button>
+            </div>
+            
+            <label class="text-gray-400 text-xs mb-2 block">¿Cómo lo recibiste/pagaste?</label>
+            <div class="flex gap-2 mb-4">
+                <button type="button" onclick="setModalMetodo('efectivo')" id="modal-met-efectivo" class="metodo-btn selected">💵 Efectivo</button>
+                <button type="button" onclick="setModalMetodo('banco')" id="modal-met-banco" class="metodo-btn">🏦 Banco</button>
+            </div>
+            
+            <div id="modal-tc-container" class="hidden mb-4">
+                <label class="text-amber-400 text-xs mb-1 block">Tipo de cambio aplicado</label>
+                <input type="number" id="modal-tc" class="ios-input" placeholder="Ej: 1350" oninput="calcularModalConversion()">
+                <p class="text-gray-400 text-xs mt-1" id="modal-conversion-texto"></p>
+            </div>
+            
+            <div class="bg-slate-800 rounded-lg p-3 mb-4">
+                <p class="text-gray-400 text-xs">Movimiento contable:</p>
+                <p class="text-sm font-bold text-blue-400" id="modal-impacto">
+                    Deuda pendiente → Efectivo
+                </p>
+                <p class="text-xs text-gray-500 mt-1">Patrimonio neto: sin cambios</p>
+            </div>
+            
+            <div class="flex gap-2">
+                <button onclick="cerrarModalPago()" class="flex-1 py-3 rounded-lg bg-slate-600 text-white font-medium">Cancelar</button>
+                <button onclick="confirmarPagoDeuda()" class="flex-1 py-3 rounded-lg bg-emerald-600 text-white font-bold">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATOS Y ESTADO ====================
+        let movimientos = JSON.parse(localStorage.getItem('ff_movimientos')) || [];
+        let deudas = JSON.parse(localStorage.getItem('ff_deudas')) || [];
+        let saldosIniciales = JSON.parse(localStorage.getItem('ff_saldos_iniciales')) || { 
+            efectivo: 0, banco: 0, dolares: 0, 
+            deudasCobrarARS: 0, deudasCobrarUSD: 0,
+            deudasPagarARS: 0, deudasPagarUSD: 0,
+            tc: 1000, fecha: null
+        };
+        let cotizacionesHistorial = JSON.parse(localStorage.getItem('ff_cotizaciones')) || [];
+        let tcActual = parseFloat(localStorage.getItem('ff_tc_actual')) || 1000;
+        let tcActualFecha = localStorage.getItem('ff_tc_actual_fecha') || null;
+        
+        let tipoTrans = 'ingreso';
+        let tipoDolar = 'compra';
+        let metodoPago = 'efectivo';
+        let dolarMetodo = 'efectivo';
+        let deudaTipo = 'cobrar';
+        let deudaMoneda = 'ARS';
+        
+        let deudaActualId = null;
+        let modalMoneda = 'ARS';
+        let modalMetodo = 'efectivo';
+        
+        let recognition = null;
+        let voiceOperacion = null;
+        let historialIndex = 0;
+        let currentTab = 'home';
+
+        const categorias = {
+            'salario': '💼 Salario', 'inversiones': '📈 Inversiones',
+            'freelance': '💻 Freelance', 'otros_ingreso': '📥 Otros ingresos',
+            'gastos_fijos': '📋 Gastos Fijos', 'comida': '🍔 Comida',
+            'transporte': '🚗 Transporte', 'servicios': '💡 Servicios',
+            'otros_gasto': '📤 Otros gastos', 'nafta': '⛽ Nafta',
+            'supermercado': '🛒 Supermercado', 'salud': '🏥 Salud',
+            'entretenimiento': '🎬 Entretenimiento'
+        };
+
+        // ==================== INICIALIZACIÓN ====================
+        function init() {
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('es-ES', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            
+            if (tcActual && tcActual !== 1000) {
+                document.getElementById('tc-rapido').value = tcActual;
+            }
+            actualizarIndicadorTC();
+            actualizarVistaSaldosIniciales();
+            actualizarTCInicialDisplay();
+            actualizarTodo();
+            initVoice();
+            showTab('home');
+        }
+
+        function actualizarVistaSaldosIniciales() {
+            const tieneSaldos = saldosIniciales.fecha !== null;
+            
+            if (tieneSaldos) {
+                document.getElementById('saldos-guardados-container').classList.remove('hidden');
+                document.getElementById('saldos-form-container').classList.add('hidden');
+                
+                document.getElementById('saldo-guardado-efectivo').textContent = '$' + (saldosIniciales.efectivo || 0).toLocaleString('es-AR');
+                document.getElementById('saldo-guardado-banco').textContent = '$' + (saldosIniciales.banco || 0).toLocaleString('es-AR');
+                document.getElementById('saldo-guardado-dolares').textContent = 'US$' + (saldosIniciales.dolares || 0).toLocaleString('es-AR');
+                document.getElementById('saldo-guardado-tc').textContent = '$' + (saldosIniciales.tc || 1000);
+                
+                const fecha = new Date(saldosIniciales.fecha);
+                document.getElementById('saldos-fecha').textContent = fecha.toLocaleDateString('es-ES');
+            } else {
+                document.getElementById('saldos-guardados-container').classList.add('hidden');
+                document.getElementById('saldos-form-container').classList.remove('hidden');
+                
+                if (saldosIniciales.efectivo > 0) document.getElementById('inicial-efectivo').value = saldosIniciales.efectivo;
+                if (saldosIniciales.banco > 0) document.getElementById('inicial-banco').value = saldosIniciales.banco;
+                if (saldosIniciales.dolares > 0) document.getElementById('inicial-dolares').value = saldosIniciales.dolares;
+            }
+        }
+
+        function actualizarTodo() {
+            actualizarResumenDeudas();
+            actualizarSaldos();
+            actualizarPatrimonioDashboard();
+            mostrarHistorial();
+            mostrarDeudas();
+            mostrarCotizaciones();
+            actualizarDolaresViews();
+        }
+
+        function actualizarPatrimonioDashboard() {
+            const patrimonio = calcularPatrimonioReal();
+            document.getElementById('patrimonio-dashboard').textContent = 'US$' + patrimonio.neto.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('patrimonio-tc-badge').textContent = 'TC: $' + tcActual;
+        }
+
+        function actualizarIndicadorTC() {
+            const badge = document.getElementById('tc-actual-badge');
+            const lastUpdate = document.getElementById('tc-last-update');
+            
+            if (tcActualFecha) {
+                const fecha = new Date(tcActualFecha);
+                const ahora = new Date();
+                const diffHoras = (ahora - fecha) / (1000 * 60 * 60);
+                
+                lastUpdate.textContent = 'Actualizado: ' + fecha.toLocaleDateString('es-ES', { 
+                    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' 
+                });
+                
+                if (diffHoras > 24) {
+                    badge.classList.add('tc-badge-warning');
+                    lastUpdate.textContent += ' (⚠️ viejo)';
+                } else {
+                    badge.classList.remove('tc-badge-warning');
+                }
+            } else {
+                lastUpdate.textContent = 'Sin actualizar';
+                badge.classList.add('tc-badge-warning');
+            }
+            
+            badge.textContent = 'TC: $' + tcActual;
+        }
+
+        function guardarTCRapido() {
+            const nuevoTC = parseFloat(document.getElementById('tc-rapido').value);
+            if (!nuevoTC || nuevoTC <= 0) {
+                mostrarToast('❌ Ingresá un TC válido');
+                return;
+            }
+            
+            const ahora = new Date().toISOString();
+            
+            tcActual = nuevoTC;
+            tcActualFecha = ahora;
+            localStorage.setItem('ff_tc_actual', tcActual);
+            localStorage.setItem('ff_tc_actual_fecha', tcActualFecha);
+            
+            cotizacionesHistorial.push({
+                valor: nuevoTC,
+                fecha: ahora,
+                fuente: 'manual_dashboard'
+            });
+            localStorage.setItem('ff_cotizaciones', JSON.stringify(cotizacionesHistorial));
+            
+            actualizarIndicadorTC();
+            actualizarTCInicialDisplay();
+            actualizarTodo();
+            
+            mostrarToast('💱 TC actualizado: $' + nuevoTC);
+        }
+
+        function actualizarTCInicialDisplay() {
+            document.getElementById('tc-inicial-display').textContent = '$' + tcActual;
+            document.getElementById('tc-actual-display').textContent = '$' + tcActual;
+            if (tcActualFecha) {
+                document.getElementById('tc-actual-fecha').textContent = new Date(tcActualFecha).toLocaleString('es-ES');
+            }
+        }
+
+        // ==================== NAVEGACIÓN MEJORADA ====================
+        function showTab(tab) {
+            currentTab = tab;
+            console.log('Cambiando a tab:', tab);
+            
+            // Ocultar todas las vistas
+            const views = document.querySelectorAll('.view-section');
+            views.forEach(el => el.classList.add('hidden'));
+            
+            // Ocultar dashboard por defecto
+            document.getElementById('dashboard-view').classList.add('hidden');
+            
+            // Remover active de todos los botones
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(el => el.classList.remove('active'));
+            
+            // Mostrar según la pestaña seleccionada
+            if (tab === 'home') {
+                document.getElementById('dashboard-view').classList.remove('hidden');
+                document.getElementById('nav-home').classList.add('active');
+            } else {
+                const selectedView = document.getElementById('view-' + tab);
+                if (selectedView) {
+                    selectedView.classList.remove('hidden');
+                }
+                const selectedNav = document.getElementById('nav-' + tab);
+                if (selectedNav) {
+                    selectedNav.classList.add('active');
+                }
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Acciones específicas por tab
+            if (tab === 'evol') {
+                calcularEvolucion();
+                actualizarVistaSaldosIniciales();
+            }
+            if (tab === 'deudas') {
+                mostrarDeudas();
+                actualizarResumenDeudas();
+            }
+            if (tab === 'hist') {
+                historialIndex = 0;
+                mostrarHistorial();
+            }
+            if (tab === 'cotizaciones') mostrarCotizaciones();
+            if (tab === 'voz') initVoice();
+            if (tab === 'dolar') actualizarDolaresViews();
+            
+            actualizarTodo();
+        }
+
+        // ==================== NUEVO: Actualizar vistas de dólares ====================
+        function actualizarDolaresViews() {
+            const dolaresData = calcularDolaresSeparados();
+            
+            // Dashboard
+            document.getElementById('saldoDolaresFisicos').textContent = 'US$' + dolaresData.fisicos.toLocaleString('es-AR');
+            document.getElementById('equivDolaresFisicos').textContent = '≈ $' + (dolaresData.fisicos * tcActual).toLocaleString('es-AR');
+            
+            document.getElementById('saldoDolaresPorCobrar').textContent = 'US$' + dolaresData.porCobrar.toLocaleString('es-AR');
+            document.getElementById('equivDolaresPorCobrar').textContent = '≈ $' + (dolaresData.porCobrar * tcActual).toLocaleString('es-AR');
+            
+            document.getElementById('saldoDolaresTotal').textContent = 'US$' + dolaresData.total.toLocaleString('es-AR');
+            document.getElementById('equivDolaresTotal').textContent = '≈ $' + (dolaresData.total * tcActual).toLocaleString('es-AR');
+            
+            // Tab de dólares
+            document.getElementById('view-dolares-fisicos').textContent = 'US$' + dolaresData.fisicos.toLocaleString('es-AR');
+            document.getElementById('view-dolares-por-cobrar').textContent = 'US$' + dolaresData.porCobrar.toLocaleString('es-AR');
+            document.getElementById('view-dolares-total').textContent = 'US$' + dolaresData.total.toLocaleString('es-AR');
+        }
+
+        function calcularDolaresSeparados() {
+            // Dólares físicos: de compras/ventas reales
+            let fisicos = 0;
+            
+            // Dólares por cobrar: de deudas en USD pendientes
+            let porCobrar = 0;
+            
+            // Calcular dólares físicos de movimientos
+            movimientos.forEach(m => {
+                if (m.moneda === 'USD') {
+                    if (m.tipo === 'compra_dolar') {
+                        fisicos += m.monto;
+                    } else if (m.tipo === 'venta_dolar') {
+                        fisicos -= m.monto;
+                    }
+                }
+            });
+            
+            // Calcular dólares por cobrar de deudas pendientes
+            deudas.forEach(d => {
+                if (d.estado !== 'pagada' && d.tipo === 'cobrar' && d.moneda === 'USD') {
+                    porCobrar += d.monto;
+                }
+            });
+            
+            return {
+                fisicos: fisicos,
+                porCobrar: porCobrar,
+                total: fisicos + porCobrar
+            };
+        }
+
+        // ==================== RESTO DEL CÓDIGO ====================
+        function navHistorial(direccion) {
+            const movsNoDeuda = movimientos.filter(m => !(m.esConversión && m.metodo === 'deuda'));
+            const total = movsNoDeuda.length;
+            
+            if (total === 0) return;
+            
+            historialIndex += direccion;
+            if (historialIndex < 0) historialIndex = 0;
+            if (historialIndex >= total) historialIndex = total - 1;
+            
+            mostrarHistorial();
+        }
+
+        function exportarDatos() {
+            const datos = {
+                movimientos: movimientos,
+                deudas: deudas,
+                saldosIniciales: saldosIniciales,
+                cotizacionesHistorial: cotizacionesHistorial,
+                tcActual: tcActual,
+                tcActualFecha: tcActualFecha,
+                version: '2.3',
+                fechaExportacion: new Date().toISOString()
+            };
+            
+            const jsonString = JSON.stringify(datos);
+            const base64 = btoa(unescape(encodeURIComponent(jsonString)));
+            
+            const textarea = document.getElementById('backup-textarea');
+            textarea.value = base64;
+            textarea.readOnly = true;
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                document.getElementById('backup-status').textContent = '✅ Datos copiados al portapapeles';
+                document.getElementById('backup-status').className = 'text-xs text-emerald-400 mt-3 text-center';
+            } catch (e) {
+                document.getElementById('backup-status').textContent = '⚠️ Copiá manualmente el código';
+                document.getElementById('backup-status').className = 'text-xs text-yellow-400 mt-3 text-center';
+            }
+            
+            mostrarToast('📤 Backup generado');
+        }
+
+        function prepararImportar() {
+            const textarea = document.getElementById('backup-textarea');
+            textarea.value = '';
+            textarea.readOnly = false;
+            textarea.placeholder = 'Pegá acá el código de backup...';
+            textarea.focus();
+            
+            document.getElementById('backup-status').textContent = '✏️ Pegá el código y tocá Importar';
+            document.getElementById('backup-status').className = 'text-xs text-blue-400 mt-3 text-center';
+        }
+
+        function importarDatos() {
+            const textarea = document.getElementById('backup-textarea');
+            const base64 = textarea.value.trim();
+            
+            if (!base64) {
+                mostrarToast('❌ Pegá el código de backup primero');
+                return;
+            }
+            
+            try {
+                const jsonString = decodeURIComponent(escape(atob(base64)));
+                const datos = JSON.parse(jsonString);
+                
+                if (!datos.movimientos || !datos.deudas) {
+                    throw new Error('Formato inválido');
+                }
+                
+                if (!confirm('⚠️ Esto reemplazará TODOS tus datos actuales. ¿Estás seguro?')) {
+                    return;
+                }
+                
+                movimientos = datos.movimientos;
+                deudas = datos.deudas;
+                saldosIniciales = datos.saldosIniciales || saldosIniciales;
+                cotizacionesHistorial = datos.cotizacionesHistorial || [];
+                tcActual = datos.tcActual || 1000;
+                tcActualFecha = datos.tcActualFecha || null;
+                
+                localStorage.setItem('ff_movimientos', JSON.stringify(movimientos));
+                localStorage.setItem('ff_deudas', JSON.stringify(deudas));
+                localStorage.setItem('ff_saldos_iniciales', JSON.stringify(saldosIniciales));
+                localStorage.setItem('ff_cotizaciones', JSON.stringify(cotizacionesHistorial));
+                localStorage.setItem('ff_tc_actual', tcActual);
+                localStorage.setItem('ff_tc_actual_fecha', tcActualFecha);
+                
+                document.getElementById('tc-rapido').value = tcActual;
+                actualizarTodo();
+                
+                textarea.value = '';
+                textarea.readOnly = true;
+                
+                document.getElementById('backup-status').textContent = '✅ Datos importados correctamente';
+                document.getElementById('backup-status').className = 'text-xs text-emerald-400 mt-3 text-center';
+                
+                mostrarToast('✅ Datos restaurados');
+                
+            } catch (error) {
+                console.error(error);
+                document.getElementById('backup-status').textContent = '❌ Código inválido';
+                document.getElementById('backup-status').className = 'text-xs text-red-400 mt-3 text-center';
+                mostrarToast('❌ Error al importar');
+            }
+        }
+
+        function setTipo(tipo) {
+            tipoTrans = tipo;
+            document.getElementById('btn-ing').className = tipo === 'ingreso' 
+                ? 'flex-1 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium'
+                : 'flex-1 py-2 rounded-lg bg-slate-600 text-gray-300 text-sm font-medium';
+            document.getElementById('btn-gas').className = tipo === 'gasto'
+                ? 'flex-1 py-2 rounded-lg bg-red-600 text-white text-sm font-medium'
+                : 'flex-1 py-2 rounded-lg bg-slate-600 text-gray-300 text-sm font-medium';
+            
+            const select = document.getElementById('t-categoria');
+            select.innerHTML = tipo === 'ingreso' 
+                ? `<option value="salario">💼 Salario</option><option value="inversiones">📈 Inversiones</option><option value="freelance">💻 Freelance</option><option value="otros_ingreso">📥 Otros ingresos</option>`
+                : `<option value="gastos_fijos">📋 Gastos Fijos</option><option value="comida">🍔 Comida</option><option value="transporte">🚗 Transporte</option><option value="servicios">💡 Servicios</option><option value="nafta">⛽ Nafta</option><option value="supermercado">🛒 Supermercado</option><option value="salud">🏥 Salud</option><option value="entretenimiento">🎬 Entretenimiento</option><option value="otros_gasto">📤 Otros gastos</option>`;
+        }
+
+        function setMetodo(metodo) {
+            metodoPago = metodo;
+            ['efectivo', 'banco', 'tarjeta'].forEach(m => {
+                document.getElementById('met-' + m)?.classList.toggle('selected', m === metodo);
+            });
+        }
+
+        function agregarTrans() {
+            const desc = document.getElementById('t-desc').value.trim();
+            const monto = parseFloat(document.getElementById('t-monto').value);
+            const categoria = document.getElementById('t-categoria').value;
+            
+            if (!desc || !monto || monto <= 0) {
+                alert('Completá la descripción y un monto válido');
+                return;
+            }
+            
+            movimientos.push({
+                id: Date.now(), tipo: tipoTrans, descripcion: desc, monto: monto,
+                metodo: metodoPago, categoria: categoria, moneda: 'ARS',
+                fecha: new Date().toISOString()
+            });
+            
+            guardarMovimientos();
+            actualizarTodo();
+            
+            document.getElementById('t-desc').value = '';
+            document.getElementById('t-monto').value = '';
+            
+            const signo = tipoTrans === 'ingreso' ? '+' : '-';
+            const color = tipoTrans === 'ingreso' ? 'emerald' : 'red';
+            mostrarToast(`${categorias[categoria]}: <span class="text-${color}-400">${signo}$${monto.toLocaleString('es-AR')}</span>`);
+        }
+
+        function setDolarTipo(tipo) {
+            tipoDolar = tipo;
+            document.getElementById('btn-comp').className = tipo === 'compra' 
+                ? 'flex-1 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium'
+                : 'flex-1 py-2 rounded-lg bg-slate-600 text-gray-300 text-sm font-medium';
+            document.getElementById('btn-vent').className = tipo === 'venta'
+                ? 'flex-1 py-2 rounded-lg bg-yellow-600 text-white text-sm font-medium'
+                : 'flex-1 py-2 rounded-lg bg-slate-600 text-gray-300 text-sm font-medium';
+            calcularDolar();
+        }
+
+        function setDolarMetodo(metodo) {
+            dolarMetodo = metodo;
+            ['efectivo', 'banco'].forEach(m => {
+                document.getElementById('dmet-' + m)?.classList.toggle('selected', m === metodo);
+            });
+            calcularDolar();
+        }
+
+        function toggleDolarAdeudado() {
+            const checkbox = document.getElementById('d-adeudado');
+            checkbox.checked = !checkbox.checked;
+            actualizarMensajeDolar();
+        }
+
+        function actualizarMensajeDolar() {
+            const cantidad = parseFloat(document.getElementById('d-cantidad').value) || 0;
+            const cambio = parseFloat(document.getElementById('d-cambio').value) || 0;
+            const total = cantidad * cambio;
+            const esAdeudado = document.getElementById('d-adeudado').checked;
+            const deudorContainer = document.getElementById('d-deudor-container');
+            
+            if (esAdeudado) {
+                deudorContainer.classList.remove('hidden');
+                document.getElementById('d-mensaje').innerHTML = `💳 <b>Se descontarán $${total.toLocaleString('es-AR')}</b> y se creará una deuda a cobrar de US$${cantidad}`;
+            } else {
+                deudorContainer.classList.add('hidden');
+                const metodoTexto = dolarMetodo === 'efectivo' ? 'efectivo' : 'banco';
+                document.getElementById('d-mensaje').innerHTML = tipoDolar === 'compra' 
+                    ? `💰 Se <b>descontarán $${total.toLocaleString('es-AR')}</b> de tu ${metodoTexto}`
+                    : `💰 Se <b>sumarán $${total.toLocaleString('es-AR')}</b> a tu ${metodoTexto}`;
+            }
+        }
+
+        function calcularDolar() {
+            actualizarMensajeDolar();
+            const cantidad = parseFloat(document.getElementById('d-cantidad').value) || 0;
+            const cambio = parseFloat(document.getElementById('d-cambio').value) || 0;
+            const total = cantidad * cambio;
+            
+            document.getElementById('d-total').textContent = '$' + total.toLocaleString('es-AR');
+        }
+
+        function agregarDolar() {
+            const cantidad = parseFloat(document.getElementById('d-cantidad').value);
+            const cambio = parseFloat(document.getElementById('d-cambio').value);
+            const esAdeudado = document.getElementById('d-adeudado').checked;
+            const deudor = document.getElementById('d-deudor').value.trim();
+            
+            if (!cantidad || !cambio || cantidad <= 0 || cambio <= 0) {
+                alert('Completá cantidad y tipo de cambio válidos');
+                return;
+            }
+            
+            if (esAdeudado && !deudor) {
+                alert('Completá quién te debe los dólares');
+                return;
+            }
+            
+            const totalPesos = cantidad * cambio;
+            const ahora = new Date().toISOString();
+            
+            if (esAdeudado && tipoDolar === 'compra') {
+                movimientos.push({
+                    id: Date.now(),
+                    tipo: 'gasto',
+                    descripcion: `💱 Compra US$${cantidad} a ${deudor} (adeudados)`,
+                    monto: totalPesos,
+                    metodo: dolarMetodo,
+                    categoria: 'otros_gasto',
+                    moneda: 'ARS',
+                    esDolar: true,
+                    esDolarAdeudado: true,
+                    fecha: ahora
+                });
+                
+                deudas.push({
+                    id: Date.now() + 1,
+                    tipo: 'cobrar',
+                    persona: deudor,
+                    concepto: `Dólares comprados (US$${cantidad} a $${cambio})`,
+                    monto: cantidad,
+                    moneda: 'USD',
+                    estado: 'pendiente',
+                    fechaCreacion: ahora,
+                    esDolarAdeudado: true,
+                    tcCompra: cambio,
+                    metodoPagoOriginal: dolarMetodo,
+                    montoPesosPagado: totalPesos
+                });
+                
+                guardarMovimientos();
+                guardarDeudas();
+                
+                mostrarToast(`✅ Compra registrada: -$${totalPesos.toLocaleString('es-AR')}<br>💰 Deuda a cobrar: US$${cantidad} a ${deudor}`);
+            } else {
+                movimientos.push({
+                    id: Date.now(), tipo: tipoDolar === 'compra' ? 'compra_dolar' : 'venta_dolar',
+                    descripcion: tipoDolar === 'compra' ? `Compra USD ($${cambio})` : `Venta USD ($${cambio})`,
+                    monto: cantidad, metodo: dolarMetodo, moneda: 'USD',
+                    cambio: cambio, totalPesos: totalPesos, fecha: ahora
+                });
+                
+                movimientos.push({
+                    id: Date.now() + 1, tipo: tipoDolar === 'compra' ? 'gasto' : 'ingreso',
+                    descripcion: tipoDolar === 'compra' ? `💱 Compra US$${cantidad}` : `💱 Venta US$${cantidad}`,
+                    monto: totalPesos, metodo: dolarMetodo, categoria: tipoDolar === 'compra' ? 'otros_gasto' : 'otros_ingreso',
+                    moneda: 'ARS', esDolar: true, fecha: ahora
+                });
+                
+                guardarMovimientos();
+                
+                const accion = tipoDolar === 'compra' ? 'Compra' : 'Venta';
+                const signo = tipoDolar === 'compra' ? '-' : '+';
+                mostrarToast(`✅ ${accion} registrada: ${signo}$${totalPesos.toLocaleString('es-AR')}`);
+            }
+            
+            document.getElementById('d-cantidad').value = '';
+            document.getElementById('d-cambio').value = '';
+            document.getElementById('d-deudor').value = '';
+            document.getElementById('d-adeudado').checked = false;
+            document.getElementById('d-deudor-container').classList.add('hidden');
+            calcularDolar();
+            
+            actualizarTodo();
+        }
+
+        function initVoice() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                document.getElementById('voice-transcript').textContent = '❌ Tu navegador no soporta reconocimiento de voz';
+                document.getElementById('voice-btn').style.display = 'none';
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'es-AR';
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            
+            recognition.onstart = function() {
+                document.getElementById('voice-btn').classList.add('listening');
+                document.getElementById('voice-transcript').textContent = 'Escuchando...';
+                document.getElementById('voice-transcript').classList.remove('has-text');
+                document.getElementById('voice-debug').classList.add('hidden');
+            };
+            
+            recognition.onresult = function(event) {
+                let finalTranscript = '';
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                
+                if (interimTranscript) {
+                    document.getElementById('voice-transcript').textContent = interimTranscript;
+                }
+                
+                if (finalTranscript) {
+                    procesarComandoVozMejorado(finalTranscript);
+                }
+            };
+            
+            recognition.onerror = function(event) {
+                document.getElementById('voice-btn').classList.remove('listening');
+                document.getElementById('voice-transcript').textContent = 'Error: ' + event.error;
+            };
+            
+            recognition.onend = function() {
+                document.getElementById('voice-btn').classList.remove('listening');
+            };
+        }
+
+        function toggleVoice() {
+            if (!recognition) {
+                initVoice();
+                return;
+            }
+            
+            if (document.getElementById('voice-btn').classList.contains('listening')) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function procesarComandoVozMejorado(texto) {
+            document.getElementById('voice-transcript').textContent = '"' + texto + '"';
+            document.getElementById('voice-transcript').classList.add('has-text');
+            
+            const debugDiv = document.getElementById('voice-debug');
+            debugDiv.classList.remove('hidden');
+            
+            const comando = parsearComandoVozRobusto(texto);
+            
+            let debugInfo = `Tipo: ${comando.tipo || 'NO DETECTADO'}<br>`;
+            debugInfo += `Monto: ${comando.monto || 'NO DETECTADO'}<br>`;
+            debugInfo += `Moneda: ${comando.moneda}<br>`;
+            debugInfo += `TC: ${comando.cambio || 'NO DETECTADO'}<br>`;
+            debugInfo += `Método: ${comando.metodo}<br>`;
+            debugInfo += `Es adeudado: ${comando.esAdeudado ? 'SÍ' : 'NO'}<br>`;
+            if (comando.deudor) debugInfo += `Deudor: ${comando.deudor}`;
+            debugDiv.innerHTML = debugInfo;
+            
+            if (!comando.valido) {
+                mostrarToast('❌ No entendí el comando');
+                return;
+            }
+            
+            voiceOperacion = comando;
+            
+            const preview = document.getElementById('voice-preview');
+            const previewText = document.getElementById('voice-preview-text');
+            
+            let textoPreview = `<b>Tipo:</b> ${comando.tipo === 'ingreso' ? '⬆️ Ingreso' : comando.tipo === 'gasto' ? '⬇️ Gasto' : comando.tipo === 'compra_dolar' ? '💱 Compra USD' : '💱 Venta USD'}<br>`;
+            textoPreview += `<b>Monto:</b> ${comando.moneda === 'ARS' ? '$' : 'US$'}${comando.monto.toLocaleString('es-AR')}<br>`;
+            if (comando.cambio) textoPreview += `<b>TC:</b> $${comando.cambio}<br>`;
+            textoPreview += `<b>Método:</b> ${comando.metodo}<br>`;
+            if (comando.esAdeudado) textoPreview += `<b style="color: #fbbf24;">⚠️ Dólares adeudados por: ${comando.deudor}</b><br>`;
+            textoPreview += `<b>Descripción:</b> ${comando.descripcion}`;
+            
+            previewText.innerHTML = textoPreview;
+            preview.classList.remove('hidden');
+        }
+
+        // ==================== CORRECCIÓN CLAVE: parsearComandoVozRobusto ====================
+        function parsearComandoVozRobusto(texto) {
+            const lower = texto.toLowerCase().trim();
+            let tipo = null;
+            let monto = null;
+            let moneda = 'ARS';
+            let metodo = 'efectivo';
+            let cambio = null;
+            let descripcion = '';
+            let esAdeudado = false;
+            let deudor = null;
+            
+            // Detectar si es adeudado
+            const adeudadoKeywords = [
+                'aún no me los dio', 'aun no me los dio', 'me los debe', 'no me los dio',
+                'no me entregó', 'no me entrego', 'me debe los dólares', 'me debe los dolares',
+                'me debe los usd', 'adeudado', 'me los debe entregar', 'aún no me entregó',
+                'todavía no me los dio', 'todavia no me los dio', 'aún no los tengo',
+                'aun no los tengo', 'no me los entregó', 'no me los entrego'
+            ];
+            
+            for (const keyword of adeudadoKeywords) {
+                if (lower.includes(keyword)) {
+                    esAdeudado = true;
+                    break;
+                }
+            }
+            
+            // Detectar tipo de operación
+            const compraDolarKeywords = [
+                'compré', 'compre', 'compro', 'compra', 
+                'compre dolar', 'compré dolar', 'compro dolar',
+                'compre dólares', 'compré dólares', 'compro dólares',
+                'compre usd', 'compré usd', 'compro usd',
+                'compre blue', 'compré blue', 'compro blue'
+            ];
+            
+            const ventaDolarKeywords = [
+                'vendí', 'vendi', 'vendo', 'venta',
+                'vendi dolar', 'vendí dolar', 'vendo dolar',
+                'vendi dólares', 'vendí dólares', 'vendo dólares',
+                'vendi usd', 'vendí usd', 'vendo usd',
+                'vendi blue', 'vendí blue', 'vendo blue'
+            ];
+            
+            for (const keyword of compraDolarKeywords) {
+                if (lower.includes(keyword)) {
+                    tipo = 'compra_dolar';
+                    break;
+                }
+            }
+            
+            if (!tipo) {
+                for (const keyword of ventaDolarKeywords) {
+                    if (lower.includes(keyword)) {
+                        tipo = 'venta_dolar';
+                        break;
+                    }
+                }
+            }
+            
+            if (!tipo) {
+                if (lower.includes('ingreso') || lower.includes('cobré') || lower.includes('recibí') || 
+                    lower.includes('depositaron') || lower.includes('me pagaron') || lower.includes('cobre') || 
+                    lower.includes('recibi') || lower.includes('ingresé') || lower.includes('ingrese')) {
+                    tipo = 'ingreso';
+                } else if (lower.includes('gasto') || lower.includes('gasté') || lower.includes('pagué') || 
+                           lower.includes('pague') || lower.includes('pagüe') || lower.includes('pague') ||
+                           lower.includes('pago')) {
+                    tipo = 'gasto';
+                }
+            }
+            
+            // Detectar moneda
+            const dolarKeywords = ['dólar', 'dolar', 'dólares', 'dolares', 'usd', 'blue', 'divisa'];
+            for (const keyword of dolarKeywords) {
+                if (lower.includes(keyword)) {
+                    moneda = 'USD';
+                    break;
+                }
+            }
+            
+            if (tipo === 'compra_dolar' || tipo === 'venta_dolar') {
+                moneda = 'USD';
+            }
+            
+            // ==================== CORRECCIÓN: Conversión mejorada de palabras a números ====================
+            let textoNormalizado = lower;
+            
+            // Objeto completo de conversión de números escritos a dígitos
+            const numeroPalabras = {
+                // Unidades
+                'uno': '1', 'un': '1', 'una': '1',
+                'dos': '2',
+                'tres': '3',
+                'cuatro': '4',
+                'cinco': '5',
+                'seis': '6',
+                'siete': '7',
+                'ocho': '8',
+                'nueve': '9',
+                'diez': '10',
+                'once': '11',
+                'doce': '12',
+                'trece': '13',
+                'catorce': '14',
+                'quince': '15',
+                'dieciséis': '16', 'dieciseis': '16',
+                'diecisiete': '17',
+                'dieciocho': '18',
+                'diecinueve': '19',
+                'veinte': '20',
+                'veintiuno': '21', 'veintiun': '21',
+                'veintidos': '22', 'veintidós': '22',
+                'veintitres': '23', 'veintitrés': '23',
+                'veinticuatro': '24',
+                'veinticinco': '25',
+                'veintiseis': '26', 'veintiséis': '26',
+                'veintisiete': '27',
+                'veintiocho': '28',
+                'veintinueve': '29',
+                'treinta': '30',
+                'cuarenta': '40',
+                'cincuenta': '50',
+                'sesenta': '60',
+                'setenta': '70',
+                'ochenta': '80',
+                'noventa': '90',
+                'cien': '100',
+                'doscientos': '200',
+                'trescientos': '300',
+                'cuatrocientos': '400',
+                'quinientos': '500',
+                'seiscientos': '600',
+                'setecientos': '700',
+                'ochocientos': '800',
+                'novecientos': '900',
+                'mil': '1000'
+            };
+            
+            // Ordenar por longitud descendente para evitar reemplazos parciales
+            const palabrasOrdenadas = Object.keys(numeroPalabras).sort((a, b) => b.length - a.length);
+            
+            for (const palabra of palabrasOrdenadas) {
+                const regex = new RegExp('\\b' + palabra + '\\b', 'gi');
+                textoNormalizado = textoNormalizado.replace(regex, numeroPalabras[palabra]);
+            }
+            
+            // Extraer números
+            const numerosEncontrados = textoNormalizado.match(/\d+/g);
+            
+            if (numerosEncontrados && numerosEncontrados.length > 0) {
+                const numerosLimpios = numerosEncontrados
+                    .map(n => parseInt(n, 10))
+                    .filter(n => !isNaN(n) && n > 0);
+                
+                if (numerosLimpios.length >= 1) {
+                    if (tipo === 'compra_dolar' || tipo === 'venta_dolar') {
+                        // ==================== CORRECCIÓN: Permitir cantidades pequeñas ====================
+                        // Antes filtraba n >= 10, ahora n >= 1 para permitir "cinco dólares"
+                        const posiblesCantidades = numerosLimpios.filter(n => n >= 1 && n <= 5000);
+                        const posiblesTCs = numerosLimpios.filter(n => n >= 500 && n <= 2000);
+                        
+                        if (posiblesCantidades.length > 0) {
+                            // Tomar el más pequeño como cantidad de dólares (ej: 5 vs 1000)
+                            monto = Math.min(...posiblesCantidades);
+                        } else {
+                            monto = Math.min(...numerosLimpios);
+                        }
+                        
+                        if (posiblesTCs.length > 0) {
+                            // El TC es el número más grande que parece un tipo de cambio
+                            cambio = posiblesTCs[0];
+                        } else if (numerosLimpios.length >= 2) {
+                            // Si hay 2 números, el más grande probablemente sea el TC
+                            const sorted = [...numerosLimpios].sort((a, b) => b - a);
+                            cambio = sorted[0] > monto ? sorted[0] : sorted[1];
+                        }
+                    } else {
+                        monto = numerosLimpios[0];
+                    }
+                }
+            }
+            
+            // Si no hay TC explícito para dólares, usar el TC actual
+            if ((tipo === 'compra_dolar' || tipo === 'venta_dolar') && !cambio) {
+                cambio = tcActual;
+            }
+            
+            // Detectar deudor si es adeudado
+            if (esAdeudado && tipo === 'compra_dolar') {
+                const palabras = lower.split(/[\s,]+/);
+                const preposiciones = ['a', 'con', 'de'];
+                
+                for (let i = 0; i < palabras.length; i++) {
+                    const palabra = palabras[i];
+                    
+                    if (preposiciones.includes(palabra)) {
+                        const siguienteNumero = parseInt(palabras[i + 1]);
+                        if (!isNaN(siguienteNumero) && siguienteNumero > 500) {
+                            continue;
+                        }
+                        
+                        if (palabras[i + 1] && !adeudadoKeywords.some(k => palabras[i + 1].includes(k))) {
+                            let nombreParts = [];
+                            for (let j = i + 1; j < palabras.length; j++) {
+                                const p = palabras[j];
+                                if (adeudadoKeywords.some(k => p.includes(k)) || !isNaN(parseInt(p))) {
+                                    break;
+                                }
+                                nombreParts.push(p);
+                            }
+                            
+                            if (nombreParts.length > 0) {
+                                deudor = nombreParts.join(' ');
+                                deudor = deudor.charAt(0).toUpperCase() + deudor.slice(1);
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                if (!deudor) {
+                    deudor = 'Vendedor';
+                }
+            }
+            
+            // Detectar método de pago
+            if (lower.includes('efectivo') || lower.includes('cash')) {
+                metodo = 'efectivo';
+            } else if (lower.includes('banco') || lower.includes('transferencia') || 
+                       lower.includes('cbu') || lower.includes('alias')) {
+                metodo = 'banco';
+            } else if (lower.includes('tarjeta') || lower.includes('crédito') || 
+                       lower.includes('credito') || lower.includes('debito') || lower.includes('débito')) {
+                metodo = 'tarjeta';
+            }
+            
+            // Generar descripción
+            const palabras = texto.split(' ');
+            const idxMonto = palabras.findIndex(p => p.match(/\d/));
+            
+            if (idxMonto >= 0 && idxMonto < palabras.length - 1) {
+                descripcion = palabras.slice(idxMonto + 1).join(' ');
+                descripcion = descripcion.replace(/con (efectivo|banco|tarjeta)/gi, '').trim();
+                descripcion = descripcion.replace(/en (pesos|dólares|usd)/gi, '').trim();
+                descripcion = descripcion.replace(/a \d+/gi, '').trim();
+            }
+            
+            if (!descripcion) {
+                if (lower.includes('nafta') || lower.includes('combustible')) descripcion = 'Nafta';
+                else if (lower.includes('super') || lower.includes('supermercado')) descripcion = 'Supermercado';
+                else if (lower.includes('sueldo') || lower.includes('salario')) descripcion = 'Salario';
+                else if (tipo === 'compra_dolar') {
+                    descripcion = esAdeudado ? `Compra de dólares (adeudados${deudor ? ' por ' + deudor : ''})` : 'Compra de dólares';
+                }
+                else if (tipo === 'venta_dolar') descripcion = 'Venta de dólares';
+                else descripcion = tipo === 'ingreso' ? 'Ingreso por voz' : 'Gasto por voz';
+            }
+            
+            return {
+                valido: tipo && monto && monto > 0,
+                tipo, 
+                monto, 
+                moneda, 
+                metodo, 
+                cambio, 
+                descripcion,
+                esAdeudado,
+                deudor
+            };
+        }
+
+        function confirmarVoz() {
+            if (!voiceOperacion) return;
+            
+            const op = voiceOperacion;
+            const ahora = new Date().toISOString();
+            
+            if (op.tipo === 'compra_dolar' || op.tipo === 'venta_dolar') {
+                const tcUsado = op.cambio || tcActual;
+                const totalPesos = op.monto * tcUsado;
+                
+                if (op.esAdeudado && op.tipo === 'compra_dolar') {
+                    movimientos.push({
+                        id: Date.now(),
+                        tipo: 'gasto',
+                        descripcion: `💱 Compra US$${op.monto} a ${op.deudor} (adeudados - voz)`,
+                        monto: totalPesos,
+                        metodo: op.metodo,
+                        categoria: 'otros_gasto',
+                        moneda: 'ARS',
+                        esDolar: true,
+                        esDolarAdeudado: true,
+                        fecha: ahora
+                    });
+                    
+                    deudas.push({
+                        id: Date.now() + 1,
+                        tipo: 'cobrar',
+                        persona: op.deudor,
+                        concepto: `Dólares comprados (US$${op.monto} a $${tcUsado})`,
+                        monto: op.monto,
+                        moneda: 'USD',
+                        estado: 'pendiente',
+                        fechaCreacion: ahora,
+                        esDolarAdeudado: true,
+                        tcCompra: tcUsado,
+                        metodoPagoOriginal: op.metodo,
+                        montoPesosPagado: totalPesos
+                    });
+                    
+                    guardarMovimientos();
+                    guardarDeudas();
+                    
+                    mostrarToast(`✅ Compra registrada: -$${totalPesos.toLocaleString('es-AR')}<br>💰 Deuda a cobrar: US$${op.monto} a ${op.deudor}`);
+                } else {
+                    movimientos.push({
+                        id: Date.now(),
+                        tipo: op.tipo,
+                        descripcion: `${op.tipo === 'compra_dolar' ? 'Compra' : 'Venta'} USD por voz ($${tcUsado})`,
+                        monto: op.monto,
+                        metodo: op.metodo,
+                        moneda: 'USD',
+                        cambio: tcUsado,
+                        totalPesos: totalPesos,
+                        fecha: ahora
+                    });
+                    
+                    movimientos.push({
+                        id: Date.now() + 1,
+                        tipo: op.tipo === 'compra_dolar' ? 'gasto' : 'ingreso',
+                        descripcion: `💱 ${op.tipo === 'compra_dolar' ? 'Compra' : 'Venta'} US$${op.monto} (voz)`,
+                        monto: totalPesos,
+                        metodo: op.metodo,
+                        categoria: op.tipo === 'compra_dolar' ? 'otros_gasto' : 'otros_ingreso',
+                        moneda: 'ARS',
+                        esDolar: true,
+                        fecha: ahora
+                    });
+                    
+                    guardarMovimientos();
+                    
+                    const accion = op.tipo === 'compra_dolar' ? 'Compra' : 'Venta';
+                    const signo = op.tipo === 'compra_dolar' ? '-' : '+';
+                    mostrarToast(`✅ ${accion} registrada: ${signo}$${totalPesos.toLocaleString('es-AR')}`);
+                }
+            } else {
+                movimientos.push({
+                    id: Date.now(),
+                    tipo: op.tipo,
+                    descripcion: op.descripcion,
+                    monto: op.monto,
+                    metodo: op.metodo,
+                    categoria: op.tipo === 'ingreso' ? 'otros_ingreso' : 'otros_gasto',
+                    moneda: op.moneda,
+                    fecha: ahora
+                });
+                
+                guardarMovimientos();
+                
+                const signo = op.tipo === 'ingreso' ? '+' : '-';
+                mostrarToast(`✅ ${op.descripcion}: ${signo}$${op.monto.toLocaleString('es-AR')}`);
+            }
+            
+            actualizarTodo();
+            
+            document.getElementById('voice-preview').classList.add('hidden');
+            document.getElementById('voice-debug').classList.add('hidden');
+            voiceOperacion = null;
+        }
+
+        function setDeudaTipo(tipo) {
+            deudaTipo = tipo;
+            document.getElementById('deuda-cobrar').className = tipo === 'cobrar' 
+                ? 'deuda-tipo-btn selected-cobrar' : 'deuda-tipo-btn';
+            document.getElementById('deuda-pagar').className = tipo === 'pagar' 
+                ? 'deuda-tipo-btn selected-pagar' : 'deuda-tipo-btn';
+        }
+
+        function setDeudaMoneda(moneda) {
+            deudaMoneda = moneda;
+            document.getElementById('deuda-moneda-ars').classList.toggle('selected', moneda === 'ARS');
+            document.getElementById('deuda-moneda-usd').classList.toggle('selected', moneda === 'USD');
+        }
+
+        function agregarDeuda() {
+            const persona = document.getElementById('deuda-persona').value.trim();
+            const concepto = document.getElementById('deuda-concepto').value.trim();
+            const monto = parseFloat(document.getElementById('deuda-monto').value);
+            const vencimiento = document.getElementById('deuda-vencimiento').value;
+            
+            if (!persona || !monto || monto <= 0) {
+                alert('Completá al menos el nombre y un monto válido');
+                return;
+            }
+            
+            deudas.push({
+                id: Date.now(), tipo: deudaTipo, persona: persona,
+                concepto: concepto || 'Sin concepto', monto: monto,
+                moneda: deudaMoneda, vencimiento: vencimiento || null,
+                estado: 'pendiente', fechaCreacion: new Date().toISOString()
+            });
+            
+            guardarDeudas();
+            
+            document.getElementById('deuda-persona').value = '';
+            document.getElementById('deuda-concepto').value = '';
+            document.getElementById('deuda-monto').value = '';
+            document.getElementById('deuda-vencimiento').value = '';
+            
+            actualizarTodo();
+            
+            const tipoTexto = deudaTipo === 'cobrar' ? 'Me deben' : 'Debo pagar';
+            const monedaSimbolo = deudaMoneda === 'ARS' ? '$' : 'US$';
+            const color = deudaTipo === 'cobrar' ? 'emerald' : 'red';
+            mostrarToast(`✅ Deuda: <span class="text-${color}-400">${tipoTexto} ${monedaSimbolo}${monto.toLocaleString('es-AR')}</span>`);
+        }
+
+        // ==================== CORRECCIÓN CLAVE: confirmarPagoDeuda ====================
+        function abrirModalPago(id) {
+            const deuda = deudas.find(d => d.id === id);
+            if (!deuda || deuda.estado === 'pagada') return;
+            
+            deudaActualId = id;
+            modalMoneda = deuda.moneda;
+            modalMetodo = 'efectivo';
+            
+            const esCobrar = deuda.tipo === 'cobrar';
+            document.getElementById('modal-titulo').textContent = esCobrar ? '💰 Cobrar Deuda' : '💸 Pagar Deuda';
+            document.getElementById('modal-monto').textContent = (deuda.moneda === 'ARS' ? '$' : 'US$') + deuda.monto.toLocaleString('es-AR');
+            document.getElementById('modal-monto').className = esCobrar ? 'monto-destacado' : 'monto-destacado pagar';
+            document.getElementById('modal-descripcion').textContent = `${esCobrar ? 'Te debe' : 'Le debes'}: ${deuda.persona} - ${deuda.concepto}`;
+            
+            setModalMoneda(deuda.moneda);
+            setModalMetodo('efectivo');
+            
+            const tcContainer = document.getElementById('modal-tc-container');
+            if (deuda.moneda !== modalMoneda) {
+                tcContainer.classList.remove('hidden');
+                document.getElementById('modal-tc').value = tcActual;
+            } else {
+                tcContainer.classList.add('hidden');
+            }
+            
+            actualizarImpactoModal();
+            document.getElementById('modal-pago-deuda').classList.remove('hidden');
+        }
+
+        function setModalMoneda(moneda) {
+            modalMoneda = moneda;
+            document.getElementById('modal-moneda-ars').classList.toggle('selected', moneda === 'ARS');
+            document.getElementById('modal-moneda-usd').classList.toggle('selected', moneda === 'USD');
+            
+            const deuda = deudas.find(d => d.id === deudaActualId);
+            const tcContainer = document.getElementById('modal-tc-container');
+            
+            if (deuda && deuda.moneda !== moneda) {
+                tcContainer.classList.remove('hidden');
+                if (!document.getElementById('modal-tc').value) {
+                    document.getElementById('modal-tc').value = tcActual;
+                }
+                calcularModalConversion();
+            } else {
+                tcContainer.classList.add('hidden');
+            }
+            
+            actualizarImpactoModal();
+        }
+
+        function setModalMetodo(metodo) {
+            modalMetodo = metodo;
+            document.getElementById('modal-met-efectivo').classList.toggle('selected', metodo === 'efectivo');
+            document.getElementById('modal-met-banco').classList.toggle('selected', metodo === 'banco');
+            actualizarImpactoModal();
+        }
+
+        function calcularModalConversion() {
+            const deuda = deudas.find(d => d.id === deudaActualId);
+            if (!deuda) return;
+            
+            const tc = parseFloat(document.getElementById('modal-tc').value) || 0;
+            const montoDeuda = deuda.monto;
+            
+            let texto = '';
+            if (deuda.moneda === 'ARS' && modalMoneda === 'USD') {
+                texto = `💱 $${montoDeuda.toLocaleString('es-AR')} ≈ US$${(montoDeuda / tc).toFixed(2)} al TC $${tc}`;
+            } else if (deuda.moneda === 'USD' && modalMoneda === 'ARS') {
+                texto = `💱 US$${montoDeuda.toLocaleString('es-AR')} ≈ $${(montoDeuda * tc).toLocaleString('es-AR')} al TC $${tc}`;
+            }
+            
+            document.getElementById('modal-conversion-texto').textContent = texto;
+        }
+
+        function actualizarImpactoModal() {
+            const deuda = deudas.find(d => d.id === deudaActualId);
+            if (!deuda) return;
+            
+            const esCobrar = deuda.tipo === 'cobrar';
+            const metodoTexto = modalMetodo === 'efectivo' ? 'Efectivo' : 'Banco';
+            
+            let texto = '';
+            if (esCobrar) {
+                texto = `💰 Deuda por cobrar → ${metodoTexto}`;
+            } else {
+                texto = `💸 ${metodoTexto} → Deuda por pagar (eliminada)`;
+            }
+            
+            document.getElementById('modal-impacto').textContent = texto;
+        }
+
+        function cerrarModalPago() {
+            document.getElementById('modal-pago-deuda').classList.add('hidden');
+            deudaActualId = null;
+        }
+
+        // ==================== CORRECCIÓN: El patrimonio no debe cambiar al cobrar/pagar deudas ====================
+        function confirmarPagoDeuda() {
+            const deuda = deudas.find(d => d.id === deudaActualId);
+            if (!deuda) return;
+            
+            let montoMovimiento = deuda.monto;
+            let monedaMovimiento = deuda.moneda;
+            let tcUsado = null;
+            
+            if (deuda.moneda !== modalMoneda) {
+                tcUsado = parseFloat(document.getElementById('modal-tc').value) || tcActual;
+                
+                if (deuda.moneda === 'ARS' && modalMoneda === 'USD') {
+                    montoMovimiento = deuda.monto / tcUsado;
+                    monedaMovimiento = 'USD';
+                } else if (deuda.moneda === 'USD' && modalMoneda === 'ARS') {
+                    montoMovimiento = deuda.monto * tcUsado;
+                    monedaMovimiento = 'ARS';
+                }
+            }
+            
+            deuda.estado = 'pagada';
+            deuda.fechaPago = new Date().toISOString();
+            deuda.monedaPago = modalMoneda;
+            deuda.metodoPago = modalMetodo;
+            deuda.montoPago = montoMovimiento;
+            deuda.tcPago = tcUsado;
+            
+            const esCobrar = deuda.tipo === 'cobrar';
+            const ahora = new Date().toISOString();
+            const baseId = Date.now();
+            
+            if (esCobrar) {
+                if (deuda.esDolarAdeudado && deuda.moneda === 'USD') {
+                    // Dólares adeudados: convertir deuda en dólares reales
+                    movimientos.push({
+                        id: baseId,
+                        tipo: 'gasto',
+                        descripcion: `🔄 Cobro dólares adeudados: ${deuda.persona}`,
+                        monto: deuda.monto,
+                        metodo: 'deuda',
+                        categoria: 'otros_gasto',
+                        moneda: 'USD',
+                        esDeuda: true,
+                        deudaId: deuda.id,
+                        esConversión: true,
+                        fecha: ahora
+                    });
+                    
+                    movimientos.push({
+                        id: baseId + 1,
+                        tipo: 'compra_dolar',
+                        descripcion: `💱 Dólares recibidos de ${deuda.persona} (adeudados)`,
+                        monto: deuda.monto,
+                        metodo: modalMetodo,
+                        moneda: 'USD',
+                        cambio: deuda.tcCompra || tcActual,
+                        totalPesos: deuda.montoPesosPagado || (deuda.monto * (deuda.tcCompra || tcActual)),
+                        esDeuda: true,
+                        deudaId: deuda.id,
+                        fecha: ahora
+                    });
+                } else {
+                    // COBRO NORMAL: Solo un movimiento que transfiere de deuda a método de pago
+                    // NO creamos gasto+ingreso (eso duplicaba), solo actualizamos el método de pago
+                    // y marcamos la deuda como pagada
+                    
+                    movimientos.push({
+                        id: baseId,
+                        tipo: 'ingreso',
+                        descripcion: `🔄 Cobro deuda: ${deuda.persona}`,
+                        monto: montoMovimiento,
+                        metodo: modalMetodo,
+                        categoria: 'otros_ingreso',
+                        moneda: monedaMovimiento,
+                        esDeuda: true,
+                        deudaId: deuda.id,
+                        esCobroDeuda: true, // Marca especial para no duplicar en patrimonio
+                        tcAplicado: tcUsado,
+                        fecha: ahora
+                    });
+                }
+            } else {
+                // PAGO DE DEUDA: Solo un gasto desde el método de pago
+                movimientos.push({
+                    id: baseId,
+                    tipo: 'gasto',
+                    descripcion: `🔄 Pago deuda: ${deuda.persona}`,
+                    monto: montoMovimiento,
+                    metodo: modalMetodo,
+                    categoria: 'otros_gasto',
+                    moneda: monedaMovimiento,
+                    esDeuda: true,
+                    deudaId: deuda.id,
+                    esPagoDeuda: true, // Marca especial
+                    tcAplicado: tcUsado,
+                    fecha: ahora
+                });
+            }
+            
+            guardarMovimientos();
+            guardarDeudas();
+            actualizarTodo();
+            cerrarModalPago();
+            
+            const accion = esCobrar ? 'Cobrado' : 'Pagado';
+            const signo = esCobrar ? '+' : '-';
+            const color = esCobrar ? 'emerald' : 'red';
+            const monedaSimbolo = monedaMovimiento === 'ARS' ? '$' : 'US$';
+            
+            let mensaje = `🔄 ${accion}: <span class="text-${color}-400">${signo}${monedaSimbolo}${montoMovimiento.toLocaleString('es-AR', {maximumFractionDigits: 2})}</span><br>💵 ${modalMetodo}<br><small class="text-gray-400">Patrimonio neto: sin cambios</small>`;
+            if (tcUsado) mensaje += `<br>💱 TC: $${tcUsado}`;
+            
+            mostrarToast(mensaje);
+        }
+
+        function deshacerPagoDeuda(id) {
+            const deuda = deudas.find(d => d.id === id);
+            if (!deuda || deuda.estado !== 'pagada') return;
+            
+            if (confirm('¿Deshacer el pago de esta deuda? Se eliminarán las transacciones asociadas.')) {
+                movimientos = movimientos.filter(m => !(m.esDeuda && m.deudaId === id));
+                
+                deuda.estado = 'pendiente';
+                delete deuda.fechaPago;
+                delete deuda.monedaPago;
+                delete deuda.metodoPago;
+                delete deuda.montoPago;
+                delete deuda.tcPago;
+                
+                guardarMovimientos();
+                guardarDeudas();
+                actualizarTodo();
+                
+                mostrarToast('↩️ Deuda marcada como pendiente');
+            }
+        }
+
+        function eliminarDeuda(id) {
+            if (confirm('¿Eliminar esta deuda permanentemente?')) {
+                const deuda = deudas.find(d => d.id === id);
+                if (deuda && deuda.estado === 'pagada') {
+                    movimientos = movimientos.filter(m => !(m.esDeuda && m.deudaId === id));
+                    guardarMovimientos();
+                }
+                
+                deudas = deudas.filter(d => d.id !== id);
+                guardarDeudas();
+                actualizarTodo();
+                mostrarToast('🗑️ Deuda eliminada');
+            }
+        }
+
+        function calcularTotalesDeudas() {
+            let totalCobrarARS = 0, totalCobrarUSD = 0;
+            let totalPagarARS = 0, totalPagarUSD = 0;
+            
+            deudas.forEach(d => {
+                if (d.estado !== 'pagada') {
+                    if (d.tipo === 'cobrar') {
+                        if (d.moneda === 'ARS') totalCobrarARS += d.monto;
+                        else totalCobrarUSD += d.monto;
+                    } else {
+                        if (d.moneda === 'ARS') totalPagarARS += d.monto;
+                        else totalPagarUSD += d.monto;
+                    }
+                }
+            });
+            
+            return { cobrarARS: totalCobrarARS, cobrarUSD: totalCobrarUSD, pagarARS: totalPagarARS, pagarUSD: totalPagarUSD };
+        }
+
+        function actualizarResumenDeudas() {
+            const totales = calcularTotalesDeudas();
+            const tc = tcActual;
+            
+            // Dashboard
+            document.getElementById('dash-total-cobrar').textContent = '$' + totales.cobrarARS.toLocaleString('es-AR');
+            document.getElementById('dash-total-cobrar-usd').textContent = 'US$' + ((totales.cobrarARS / tc) + totales.cobrarUSD).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('dash-total-pagar').textContent = '$' + totales.pagarARS.toLocaleString('es-AR');
+            document.getElementById('dash-total-pagar-usd').textContent = 'US$' + ((totales.pagarARS / tc) + totales.pagarUSD).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            // Tab de deudas
+            document.getElementById('total-cobrar').textContent = '$' + totales.cobrarARS.toLocaleString('es-AR');
+            document.getElementById('total-cobrar-usd').textContent = 'US$' + ((totales.cobrarARS / tc) + totales.cobrarUSD).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('total-pagar').textContent = '$' + totales.pagarARS.toLocaleString('es-AR');
+            document.getElementById('total-pagar-usd').textContent = 'US$' + ((totales.pagarARS / tc) + totales.pagarUSD).toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        function mostrarDeudas() {
+            const lista = document.getElementById('lista-deudas');
+            if (deudas.length === 0) {
+                lista.innerHTML = '<p class="text-gray-500 text-center py-8">No tenés deudas registradas</p>';
+                return;
+            }
+            
+            const ordenadas = [...deudas].sort((a, b) => {
+                if (a.estado !== b.estado) {
+                    if (a.estado === 'pagada') return 1;
+                    if (b.estado === 'pagada') return -1;
+                }
+                if (a.vencimiento && b.vencimiento) return new Date(a.vencimiento) - new Date(b.vencimiento);
+                return new Date(b.fechaCreacion) - new Date(a.fechaCreacion);
+            });
+            
+            lista.innerHTML = ordenadas.map(d => {
+                const esCobrar = d.tipo === 'cobrar';
+                const monedaSimbolo = d.moneda === 'ARS' ? '$' : 'US$';
+                const fechaCreacion = new Date(d.fechaCreacion).toLocaleDateString('es-ES');
+                
+                let estaVencida = false;
+                if (d.vencimiento && d.estado === 'pendiente') {
+                    const hoy = new Date(); hoy.setHours(0,0,0,0);
+                    estaVencida = new Date(d.vencimiento) < hoy;
+                }
+                
+                let estadoClass = 'estado-pendiente', estadoTexto = '⏳ Pendiente', btnTexto = esCobrar ? '💰 Cobrar' : '💸 Pagar', btnClass = 'bg-emerald-600 text-white';
+                
+                if (d.estado === 'pagada') {
+                    estadoClass = 'estado-pagada';
+                    estadoTexto = `✅ Pagada el ${new Date(d.fechaPago).toLocaleDateString('es-ES')}`;
+                    if (d.monedaPago && d.montoPago) {
+                        const monedaPagoSimbolo = d.monedaPago === 'ARS' ? '$' : 'US$';
+                        estadoTexto += ` (${monedaPagoSimbolo}${d.montoPago.toLocaleString('es-AR')})`;
+                    }
+                    btnTexto = '↩️ Deshacer';
+                    btnClass = 'bg-gray-600 text-gray-300';
+                } else if (estaVencida) {
+                    estadoClass = 'estado-vencida';
+                    estadoTexto = '⚠️ Vencida';
+                }
+                
+                const badgeAdeudado = d.esDolarAdeudado ? '<span class="text-xs bg-blue-600 px-2 py-0.5 rounded text-white ml-2">💱 Adeudado</span>' : '';
+                
+                const onclick = d.estado === 'pagada' ? `deshacerPagoDeuda(${d.id})` : `abrirModalPago(${d.id})`;
+                
+                return `
+                    <div class="ios-card ${esCobrar ? 'deuda-card-cobrar' : 'deuda-card-pagar'} mb-3">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex-1">
+                                <p class="font-bold text-white text-lg">${d.persona}${badgeAdeudado}</p>
+                                <p class="text-sm text-gray-300">${d.concepto}</p>
+                                <p class="text-xs text-gray-400 mt-1">Creada: ${fechaCreacion}</p>
+                                ${d.vencimiento ? `<p class="text-xs ${estaVencida ? 'text-red-400 font-bold' : 'text-gray-400'}">${estaVencida ? '⚠️ Venció' : '📅 Vence'}: ${new Date(d.vencimiento).toLocaleDateString('es-ES')}</p>` : ''}
+                            </div>
+                            <div class="text-right ml-2">
+                                <p class="text-2xl font-bold ${esCobrar ? 'text-emerald-400' : 'text-red-400'}">
+                                    ${esCobrar ? '+' : '-'}${monedaSimbolo}${d.monto.toLocaleString('es-AR')}
+                                </p>
+                                <p class="text-xs ${estadoClass} font-bold mt-1">${estadoTexto}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2 mt-3">
+                            <button onclick="${onclick}" class="flex-1 py-2 rounded-lg text-sm font-medium ${btnClass}">
+                                ${btnTexto}
+                            </button>
+                            <button onclick="eliminarDeuda(${d.id})" class="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-bold">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function mostrarCotizaciones() {
+            const lista = document.getElementById('lista-cotizaciones');
+            
+            if (cotizacionesHistorial.length === 0) {
+                lista.innerHTML = '<p class="text-gray-500 text-center py-8">No hay cotizaciones registradas</p>';
+                return;
+            }
+            
+            const ordenadas = [...cotizacionesHistorial].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            const hoy = new Date().toDateString();
+            
+            lista.innerHTML = ordenadas.map((c, index) => {
+                const fecha = new Date(c.fecha);
+                const esHoy = fecha.toDateString() === hoy;
+                const fechaStr = fecha.toLocaleDateString('es-ES', { 
+                    day: 'numeric', month: 'short', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+                
+                let fuente = '';
+                if (c.fuente === 'manual_dashboard') fuente = '📱 Dashboard';
+                else if (c.fuente === 'operacion_dolares') fuente = '💱 Operación';
+                else if (c.fuente === 'pago_deuda') fuente = '🔄 Deuda';
+                else if (c.fuente === 'voz') fuente = '🎙️ Voz';
+                else fuente = '💾 Guardado';
+                
+                return `
+                    <div class="cotizacion-item">
+                        <div>
+                            <p class="cotizacion-fecha">${fechaStr} ${esHoy ? '<span class="badge-hoy">HOY</span>' : ''}</p>
+                            <p class="text-xs text-gray-500">${fuente}</p>
+                        </div>
+                        <p class="cotizacion-valor">$${c.valor.toLocaleString('es-AR')}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== CORRECCIÓN CLAVE: calcularSaldos ====================
+        function calcularSaldos() {
+            let efectivo = 0, banco = 0, tarjeta = 0, dolares = 0;
+            
+            movimientos.forEach(m => {
+                // Ignorar movimientos de conversión de deuda que no son reales
+                if (m.esConversión && m.metodo === 'deuda') return;
+                
+                // CORRECCIÓN: Los cobros de deuda solo transfieren, no suman nuevo dinero
+                // El activo ya estaba contado en "deudas por cobrar", ahora pasa a efectivo/banco
+                if (m.esCobroDeuda) {
+                    // Solo sumar al método de pago, pero NO como ingreso nuevo
+                    if (m.metodo === 'efectivo') efectivo += m.monto;
+                    else if (m.metodo === 'banco') banco += m.monto;
+                    return; // No procesar como ingreso normal
+                }
+                
+                // CORRECCIÓN: Los pagos de deuda solo transfieren, no restan patrimonio
+                // El pasivo ya estaba contado en "deudas a pagar", ahora se elimina pagando
+                if (m.esPagoDeuda) {
+                    // Solo restar del método de pago, pero NO como gasto nuevo
+                    if (m.metodo === 'efectivo') efectivo -= m.monto;
+                    else if (m.metodo === 'banco') banco -= m.monto;
+                    return; // No procesar como gasto normal
+                }
+                
+                if (m.moneda === 'ARS') {
+                    const monto = m.monto;
+                    if (m.tipo === 'ingreso') {
+                        if (m.metodo === 'efectivo') efectivo += monto;
+                        else if (m.metodo === 'banco') banco += monto;
+                    } else if (m.tipo === 'gasto') {
+                        if (m.metodo === 'efectivo') efectivo -= monto;
+                        else if (m.metodo === 'banco') banco -= monto;
+                        else if (m.metodo === 'tarjeta') tarjeta += monto;
+                    }
+                } else if (m.moneda === 'USD') {
+                    if (m.tipo === 'compra_dolar') {
+                        dolares += m.monto;
+                    }
+                    else if (m.tipo === 'venta_dolar') {
+                        dolares -= m.monto;
+                    }
+                }
+            });
+            
+            return { efectivo, banco, tarjeta, dolares };
+        }
+
+        function actualizarSaldos() {
+            const saldos = calcularSaldos();
+            
+            document.getElementById('saldoEfectivo').textContent = '$' + saldos.efectivo.toLocaleString('es-AR');
+            document.getElementById('saldoBanco').textContent = '$' + saldos.banco.toLocaleString('es-AR');
+            document.getElementById('saldoTarjeta').textContent = '$' + saldos.tarjeta.toLocaleString('es-AR');
+            
+            document.getElementById('tc-actual-badge').textContent = 'TC: $' + tcActual;
+            
+            document.getElementById('saldoEfectivo').className = 'text-lg font-bold ' + (saldos.efectivo >= 0 ? 'text-yellow-500' : 'text-red-400');
+            document.getElementById('saldoBanco').className = 'text-lg font-bold ' + (saldos.banco >= 0 ? 'text-blue-400' : 'text-red-400');
+            document.getElementById('saldoTarjeta').className = 'text-lg font-bold ' + (saldos.tarjeta === 0 ? 'text-gray-400' : 'text-red-400');
+        }
+
+        function guardarInicialManual() {
+            const efectivo = parseFloat(document.getElementById('inicial-efectivo').value) || 0;
+            const banco = parseFloat(document.getElementById('inicial-banco').value) || 0;
+            const dolares = parseFloat(document.getElementById('inicial-dolares').value) || 0;
+            
+            const totalesDeudas = calcularTotalesDeudas();
+            
+            saldosIniciales = { 
+                efectivo, banco, dolares,
+                deudasCobrarARS: totalesDeudas.cobrarARS,
+                deudasCobrarUSD: totalesDeudas.cobrarUSD,
+                deudasPagarARS: totalesDeudas.pagarARS,
+                deudasPagarUSD: totalesDeudas.pagarUSD,
+                tc: tcActual,
+                fecha: new Date().toISOString()
+            };
+            
+            localStorage.setItem('ff_saldos_iniciales', JSON.stringify(saldosIniciales));
+            
+            const tieneIniciales = movimientos.some(m => m.descripcion && m.descripcion.includes('Saldo inicial'));
+            
+            if (!tieneIniciales) {
+                const ahora = new Date().toISOString();
+                if (efectivo > 0) movimientos.push({ id: Date.now(), tipo: 'ingreso', descripcion: 'Saldo inicial efectivo', monto: efectivo, metodo: 'efectivo', categoria: 'otros_ingreso', moneda: 'ARS', fecha: ahora });
+                if (banco > 0) movimientos.push({ id: Date.now() + 1, tipo: 'ingreso', descripcion: 'Saldo inicial banco', monto: banco, metodo: 'banco', categoria: 'otros_ingreso', moneda: 'ARS', fecha: ahora });
+                if (dolares > 0) movimientos.push({ id: Date.now() + 2, tipo: 'compra_dolar', descripcion: 'Saldo inicial dólares', monto: dolares, metodo: 'efectivo', moneda: 'USD', cambio: tcActual, totalPesos: dolares * tcActual, fecha: ahora });
+                guardarMovimientos();
+            }
+            
+            const indicator = document.getElementById('save-indicator');
+            indicator.classList.remove('hidden');
+            setTimeout(() => indicator.classList.add('hidden'), 3000);
+            
+            actualizarVistaSaldosIniciales();
+            actualizarTodo();
+            calcularEvolucion();
+            
+            const totales = calcularPatrimonioReal();
+            mostrarToast(`✅ Configuración guardada<br>Patrimonio neto: US$${totales.neto.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`);
+        }
+
+        function calcularPatrimonioReal() {
+            const saldos = calcularSaldos();
+            const totalesDeudas = calcularTotalesDeudas();
+            const tc = tcActual;
+            
+            const efectivoUSD = saldos.efectivo / tc;
+            const bancoUSD = saldos.banco / tc;
+            const dolaresFisicosUSD = saldos.dolares; // Dólares físicos
+            const dolaresPorCobrarUSD = totalesDeudas.cobrarUSD; // Dólares en deudas
+            const cobrarUSD = (totalesDeudas.cobrarARS / tc) + totalesDeudas.cobrarUSD;
+            const pagarUSD = (totalesDeudas.pagarARS / tc) + totalesDeudas.pagarUSD;
+            
+            return {
+                efectivo: efectivoUSD, 
+                banco: bancoUSD, 
+                dolaresFisicos: dolaresFisicosUSD,
+                dolaresPorCobrar: dolaresPorCobrarUSD,
+                cobrar: cobrarUSD, 
+                pagar: pagarUSD,
+                activos: efectivoUSD + bancoUSD + dolaresFisicosUSD + dolaresPorCobrarUSD + (totalesDeudas.cobrarARS / tc),
+                pasivos: pagarUSD,
+                neto: efectivoUSD + bancoUSD + dolaresFisicosUSD + dolaresPorCobrarUSD + (totalesDeudas.cobrarARS / tc) - pagarUSD,
+                tc
+            };
+        }
+
+        function calcularEvolucion() {
+            const actual = calcularPatrimonioReal();
+            const tc = actual.tc;
+            
+            const tcInicial = saldosIniciales.tc || tc;
+            
+            const inicialEfectivo = (saldosIniciales.efectivo || 0) / tcInicial;
+            const inicialBanco = (saldosIniciales.banco || 0) / tcInicial;
+            const inicialDolares = saldosIniciales.dolares || 0;
+            const inicialCobrar = ((saldosIniciales.deudasCobrarARS || 0) / tcInicial) + (saldosIniciales.deudasCobrarUSD || 0);
+            const inicialPagar = ((saldosIniciales.deudasPagarARS || 0) / tcInicial) + (saldosIniciales.deudasPagarUSD || 0);
+            
+            const patrimonioInicial = inicialEfectivo + inicialBanco + inicialDolares + inicialCobrar - inicialPagar;
+            const patrimonioActual = actual.neto;
+            
+            document.getElementById('patrimonio-tc').textContent = 'TC: $' + tc;
+            document.getElementById('patrimonio-total').textContent = 'US$' + patrimonioActual.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            document.getElementById('det-efectivo').textContent = 'US$' + actual.efectivo.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('det-banco').textContent = 'US$' + actual.banco.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('det-dolares-fisicos').textContent = 'US$' + actual.dolaresFisicos.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('det-dolares-por-cobrar').textContent = 'US$' + actual.dolaresPorCobrar.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('det-cobrar').textContent = '+US$' + actual.cobrar.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('det-pagar').textContent = '-US$' + actual.pagar.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('det-neto').textContent = 'US$' + actual.neto.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            document.getElementById('evo-d-inicial').textContent = 'US$' + patrimonioInicial.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('evo-d-actual').textContent = 'US$' + patrimonioActual.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            const difD = patrimonioActual - patrimonioInicial;
+            const porcD = patrimonioInicial !== 0 ? ((difD / patrimonioInicial) * 100).toFixed(1) : 0;
+            
+            document.getElementById('evo-d-dif').textContent = (difD >= 0 ? '+' : '') + 'US$' + difD.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('evo-d-dif').className = 'text-xl font-bold ' + (difD >= 0 ? 'positive' : 'negative');
+            document.getElementById('evo-d-porc').textContent = (difD >= 0 ? '+' : '') + porcD + '%';
+            document.getElementById('evo-d-porc').className = 'text-sm font-bold ' + (difD >= 0 ? 'positive' : 'negative');
+            document.getElementById('evo-d-diff-box').className = 'rounded-lg p-3 mb-2 ' + (difD >= 0 ? 'diferencia-pos' : 'diferencia-neg');
+        }
+
+        function mostrarHistorial() {
+            const lista = document.getElementById('lista-historial');
+            
+            const movsVisibles = movimientos.filter(m => !(m.esConversión && m.metodo === 'deuda'));
+            
+            if (movsVisibles.length === 0) {
+                lista.innerHTML = '<p class="text-gray-500 text-center py-8">Sin movimientos registrados</p>';
+                document.getElementById('nav-indicator').textContent = 'No hay operaciones';
+                document.getElementById('nav-prev').disabled = true;
+                document.getElementById('nav-next').disabled = true;
+                return;
+            }
+            
+            const ordenados = [...movsVisibles].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            const total = ordenados.length;
+            
+            if (historialIndex >= total) historialIndex = total - 1;
+            if (historialIndex < 0) historialIndex = 0;
+            
+            document.getElementById('nav-indicator').textContent = `Operación ${historialIndex + 1} de ${total}`;
+            document.getElementById('nav-prev').disabled = historialIndex === 0;
+            document.getElementById('nav-next').disabled = historialIndex === total - 1;
+            
+            const m = ordenados[historialIndex];
+            const fecha = new Date(m.fecha);
+            const fechaStr = fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+            const horaStr = fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const metodoEmoji = m.metodo === 'efectivo' ? '💵' : m.metodo === 'banco' ? '🏦' : m.metodo === 'deuda' ? '🔄' : '💳';
+            
+            let html = '';
+            
+            if (m.moneda === 'USD' && !m.esDeuda) {
+                const esCompra = m.tipo === 'compra_dolar';
+                const esAdeudado = m.descripcion && m.descripcion.includes('adeudados');
+                const badgeAdeudado = esAdeudado ? '<span class="text-xs bg-blue-600 px-2 py-0.5 rounded text-white ml-2">💱 Adeudado</span>' : '';
+                
+                html = `
+                    <div class="movimiento-card border-l-4 ${esCompra ? 'border-blue-500' : 'border-yellow-500'}" style="border-left-width: 4px;">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="font-bold ${esCompra ? 'text-blue-400' : 'text-yellow-400'}">
+                                    ${esCompra ? '↙ Compra' : '↗ Venta'} USD${badgeAdeudado}
+                                </p>
+                                <p class="text-xs text-gray-400">${fechaStr} ${horaStr} • ${metodoEmoji} ${m.metodo}</p>
+                                ${m.descripcion.includes('inicial') ? '<span class="text-xs bg-purple-600 px-2 py-0.5 rounded text-white">Inicial</span>' : ''}
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold text-white">${esCompra ? '+' : '-'}US$${m.monto.toLocaleString('es-AR')}</p>
+                                <p class="text-xs text-gray-400">TC: $${m.cambio} = $${m.totalPesos.toLocaleString('es-AR')}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const esIngreso = m.tipo === 'ingreso';
+                const catEmoji = m.categoria ? (categorias[m.categoria] || m.categoria).split(' ')[0] : '';
+                const esDeuda = m.esDeuda;
+                const esDolarAdeudado = m.esDolarAdeudado;
+                const esCobroPagoDeuda = m.esCobroDeuda || m.esPagoDeuda;
+                
+                let bgClass = '';
+                let borderClass = '';
+                if (esDeuda) {
+                    bgClass = 'bg-purple-900/10';
+                    borderClass = 'border-l-4 border-purple-500';
+                } else if (esDolarAdeudado) {
+                    bgClass = 'bg-blue-900/10';
+                    borderClass = 'border-l-4 border-blue-500';
+                }
+                
+                const badgeDolarAdeudado = esDolarAdeudado ? '<span class="text-xs bg-blue-600 px-2 py-0.5 rounded text-white ml-2">💱 Pago por dólares adeudados</span>' : '';
+                const badgeConversion = esCobroPagoDeuda ? '<span class="text-xs bg-purple-600 px-2 py-0.5 rounded text-white ml-2">🔄 Conversión</span>' : '';
+                
+                html = `
+                    <div class="movimiento-card ${bgClass} ${borderClass}" ${borderClass ? 'style="border-left-width: 4px;"' : ''}>
+                        <div class="flex justify-between items-center">
+                            <div class="flex-1">
+                                <p class="font-medium ${esIngreso ? 'text-emerald-400' : 'text-red-400'}">
+                                    ${esIngreso ? '↑' : '↓'} ${m.descripcion}${badgeDolarAdeudado}${badgeConversion}
+                                </p>
+                                <p class="text-xs text-gray-400">
+                                    ${fechaStr} ${horaStr} • ${metodoEmoji} ${m.metodo} ${catEmoji ? '• ' + catEmoji : ''}
+                                </p>
+                                ${esDeuda ? '<span class="text-xs text-purple-400">🔄 Conversión de deuda</span>' : ''}
+                            </div>
+                            <div class="text-right ml-2">
+                                <p class="font-bold ${esIngreso ? 'text-emerald-400' : 'text-red-400'}">
+                                    ${esIngreso ? '+' : '-'}${m.moneda === 'ARS' ? '$' : 'US$'}${m.monto.toLocaleString('es-AR')}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            html += `
+                <div class="flex gap-2 mt-4">
+                    <button onclick="eliminarMovimiento(${m.id})" class="flex-1 ios-btn ios-btn-red text-sm">🗑️ Eliminar esta operación</button>
+                </div>
+            `;
+            
+            lista.innerHTML = html;
+        }
+
+        function eliminarMovimiento(id) {
+            if (confirm('¿Eliminar este movimiento?')) {
+                movimientos = movimientos.filter(m => m.id !== id);
+                guardarMovimientos();
+                actualizarTodo();
+                mostrarToast('🗑️ Movimiento eliminado');
+            }
+        }
+
+        function borrarTodo() {
+            if (confirm('⚠️ ¿Estás seguro de borrar TODOS los datos?\n\nEsta acción no se puede deshacer.')) {
+                if (confirm('¿Realmente querés borrar todo? Se perderán todos los movimientos, deudas y configuración.')) {
+                    movimientos = [];
+                    deudas = [];
+                    saldosIniciales = { 
+                        efectivo: 0, banco: 0, dolares: 0, 
+                        deudasCobrarARS: 0, deudasCobrarUSD: 0,
+                        deudasPagarARS: 0, deudasPagarUSD: 0,
+                        tc: 1000, fecha: null
+                    };
+                    cotizacionesHistorial = [];
+                    tcActual = 1000;
+                    tcActualFecha = null;
+                    
+                    localStorage.removeItem('ff_saldos_iniciales');
+                    localStorage.removeItem('ff_movimientos');
+                    localStorage.removeItem('ff_deudas');
+                    localStorage.removeItem('ff_cotizaciones');
+                    localStorage.removeItem('ff_tc_actual');
+                    localStorage.removeItem('ff_tc_actual_fecha');
+                    
+                    document.getElementById('inicial-efectivo').value = '';
+                    document.getElementById('inicial-banco').value = '';
+                    document.getElementById('inicial-dolares').value = '';
+                    document.getElementById('tc-rapido').value = '';
+                    
+                    init();
+                    mostrarToast('🗑️ Todos los datos han sido eliminados');
+                }
+            }
+        }
+
+        function guardarMovimientos() {
+            localStorage.setItem('ff_movimientos', JSON.stringify(movimientos));
+        }
+
+        function guardarDeudas() {
+            localStorage.setItem('ff_deudas', JSON.stringify(deudas));
+        }
+
+        function mostrarToast(mensaje) {
+            const existing = document.querySelector('.toast-notification');
+            if (existing) existing.remove();
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.innerHTML = mensaje;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #1e293b;
+                color: white;
+                padding: 16px 24px;
+                border-radius: 12px;
+                border: 1px solid #334155;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+                z-index: 1001;
+                font-size: 14px;
+                text-align: center;
+                max-width: 90%;
+                animation: slideUp 0.3s ease;
+            `;
+            
+            if (!document.getElementById('toast-styles')) {
+                const style = document.createElement('style');
+                style.id = 'toast-styles';
+                style.textContent = `
+                    @keyframes slideUp {
+                        from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+                        to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                    }
+                    @keyframes slideDown {
+                        from { transform: translateX(-50%) translateY(0); opacity: 1; }
+                        to { transform: translateX(-50%) translateY(100px); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideDown 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
